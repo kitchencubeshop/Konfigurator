@@ -10,9 +10,9 @@ let INTERN = /[?&]intern=1/.test(location.search); let AMPEL = {};
 let CFG = { preiseAnzeigen: false, webhookUrl: '', datenschutzUrl: '', zeichnung: false, rabattFeld: false, einwilligungPflicht: true, firma: 'Kitchencube', anfrageMail: '' };
 const showP = () => INTERN || CFG.preiseAnzeigen === true;
 const AMP_T = { rot: 'ROT: Beschaffungsweg noch nicht durchlaufen', orange: 'ORANGE: Preis oder Daten zu prüfen', gruen: 'GRÜN: vollständig geregelt, automatisch bestellbar' };
-const dot = id => INTERN && AMPEL[id] ? `<i class="amp ${AMPEL[id].status}" title="${AMP_T[AMPEL[id].status]}${AMPEL[id].gruende.length ? ' · ' + AMPEL[id].gruende.join(' · ').replace(/"/g, '') : ''}"></i>` : '';
+const dot = id0 => { const id = bid(id0); return INTERN && AMPEL[id] ? `<i class="amp ${AMPEL[id].status}" title="${AMP_T[AMPEL[id].status]}${AMPEL[id].gruende.length ? ' · ' + AMPEL[id].gruende.join(' · ').replace(/"/g, '') : ''}"></i>` : ''; };
 const SESSION = Math.random().toString(36).slice(2, 10);
-const MODELS = {};
+const MODELS = {}; const bid = m => (CAT[m] && CAT[m].base) || m;
 const S = { farbe: 'db703', custom: '#555555', stein: 'nero_assoluto', dicke: 20, ober: 'gebuerstet' };
 const OPT_LABEL = {
   seite: { ohne: 'ohne', links: 'links', rechts: 'rechts', beidseitig: 'beidseitig' },
@@ -125,6 +125,7 @@ async function inflate(buf) {
 }
 async function loadModel(id) {
   if (MODELS[id]) return MODELS[id];
+  if (CAT[id] && CAT[id].base) { const b = await loadModel(CAT[id].base), G = {}; for (const k of Object.keys(b.G)) if (!b.G[k].dev) G[k] = b.G[k]; return MODELS[id] = { G }; } /* zweite Ecke: eigene Geräte-Geometrie */
   const c = CAT[id]; const r = await fetch('data/' + c.file); if (!r.ok) throw new Error('Modell ' + id + ' nicht ladbar');
   const buf = await inflate(await r.arrayBuffer()), dv = new DataView(buf), hl = dv.getUint32(0, true);
   const meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))); const base = 4 + hl, G = {};
@@ -275,9 +276,9 @@ function drawScene(VP, eye, flat) {
       wallBuf = wallBuf || { pos: gl.createBuffer(), nrm: gl.createBuffer(), idx: mk(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 0, 2, 3])) };
       gl.uniform3f(loc.uCol, .60, .56, .50); gl.uniform1f(loc.uTexOn, 0); gl.uniform1f(loc.uMet, 0); gl.uniform1f(loc.uRou, 1);
       const quad = (v, n) => { gl.bindBuffer(gl.ARRAY_BUFFER, wallBuf.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, wallBuf.nrm); gl.bufferData(gl.ARRAY_BUFFER, new Int8Array([...n, ...n, ...n, ...n]), gl.DYNAMIC_DRAW); drawBuf(wallBuf.pos, wallBuf.nrm, wallBuf.idx, 6, false, [0, 0, 0]); };
-      const bz = L.minz - 12, H = 2800, x0 = L.minx - 2500, x1 = L.ecke ? L.maxx + 12 : L.maxx + 2500;
+      const bz = L.minz - 12, H = 2800, x0 = L.minx - 2500, x1 = L.ecke ? L.maxx + 12 : L.maxx + 2500, zE = L.ecke2 ? L.maxz + 12 : L.maxz + 2500;
       quad([x0, 0, bz, x1, 0, bz, x1, H, bz, x0, H, bz], [0, 0, 127]);
-      if (L.ecke) { const wx = L.maxx + 12; quad([wx, 0, bz, wx, 0, L.maxz + 2500, wx, H, L.maxz + 2500, wx, H, bz], [-127, 0, 0]); }
+      if (L.ecke) { const wx = L.maxx + 12; quad([wx, 0, bz, wx, 0, zE, wx, H, zE, wx, H, bz], [-127, 0, 0]); if (L.ecke2) { const wz = L.maxz + 12; quad([x1, 0, wz, x0, 0, wz, x0, H, wz, x1, H, wz], [0, 0, -127]); } }
     }
     // weicher Bodenschatten je Cube
     shadowTex = shadowTex || mkTex(makeShadowCanvas(), false); shadowBuf = shadowBuf || { pos: gl.createBuffer(), nrm: mk(gl.ARRAY_BUFFER, new Int8Array([0, 127, 0, 0, 127, 0, 0, 127, 0, 0, 127, 0])), idx: mk(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 2, 1, 0, 3, 2])) };
@@ -336,15 +337,20 @@ function layout() {
     return { pl, W: x, maxD, cx: 0, cz: 0, minx: -x / 2, maxx: x / 2, minz: -maxD / 2, maxz: maxD / 2, ecke: false };
   }
   const C = CAT[items[ci].model], Wc = C.w, Dc = C.d, back = -Dc / 2, res = [];
+  const c2 = items.findIndex((it, i) => i > ci && CAT[it.model].ecke);
   res[ci] = { it: items[ci], c: C, xc: 0, zc: 0, rot: 0 };
   let cx = -Wc / 2; for (let i = ci - 1; i >= 0; i--) { const c = CAT[items[i].model]; cx -= c.w; res[i] = { it: items[i], c, xc: cx + c.w / 2, zc: back + c.d / 2, rot: 0 }; }
-  let cz = Dc / 2; for (let i = ci + 1; i < items.length; i++) { const c = CAT[items[i].model]; res[i] = { it: items[i], c, xc: Wc / 2 - c.d / 2, zc: cz + c.w / 2, rot: -Math.PI / 2 }; cz += c.w; }
+  let cz = Dc / 2; const end1 = c2 < 0 ? items.length : c2;
+  for (let i = ci + 1; i < end1; i++) { const c = CAT[items[i].model]; res[i] = { it: items[i], c, xc: Wc / 2 - c.d / 2, zc: cz + c.w / 2, rot: -Math.PI / 2 }; cz += c.w; }
+  if (c2 >= 0) { /* zweite Ecke: U-Form, dritter Schenkel läuft nach links zurück */
+    const C2 = CAT[items[c2].model], zc2 = cz + C2.d / 2; res[c2] = { it: items[c2], c: C2, xc: 0, zc: zc2, rot: -Math.PI / 2 };
+    let x2 = -C2.w / 2; for (let i = c2 + 1; i < items.length; i++) { const c = CAT[items[i].model]; res[i] = { it: items[i], c, xc: x2 - c.w / 2, zc: zc2 + C2.d / 2 - c.d / 2, rot: -Math.PI }; x2 -= c.w; }
+  }
   let minx = 1e9, maxx = -1e9, minz = 1e9, maxz = -1e9;
-  res.forEach(p => { const hw = p.rot ? p.c.d / 2 : p.c.w / 2, hd = p.rot ? p.c.w / 2 : p.c.d / 2; p.x0 = p.xc - hw; minx = Math.min(minx, p.xc - hw); maxx = Math.max(maxx, p.xc + hw); minz = Math.min(minz, p.zc - hd); maxz = Math.max(maxz, p.zc + hd); pl.push(p); });
-  return { pl, W: Math.max(maxx - minx, maxz - minz), maxD: Dc, cx: (minx + maxx) / 2, cz: (minz + maxz) / 2, minx, maxx, minz, maxz, ecke: true, legA: Wc / 2 - minx, legB: maxz + 0 - (-Dc / 2) };
+  res.forEach(p => { const q = Math.abs(Math.sin(p.rot || 0)) > .5, hw = q ? p.c.d / 2 : p.c.w / 2, hd = q ? p.c.w / 2 : p.c.d / 2; p.x0 = p.xc - hw; minx = Math.min(minx, p.xc - hw); maxx = Math.max(maxx, p.xc + hw); minz = Math.min(minz, p.zc - hd); maxz = Math.max(maxz, p.zc + hd); pl.push(p); });
+  return { pl, W: Math.max(maxx - minx, maxz - minz), maxD: Dc, cx: (minx + maxx) / 2, cz: (minz + maxz) / 2, minx, maxx, minz, maxz, ecke: true, ecke2: c2 >= 0, legA: Wc / 2 - minx, legB: maxz + 0 - (-Dc / 2) };
 }
 
-/* ---------- Preise ---------- */
 /* Ecke: Preis des Standard-Cubes mit dem gewählten Gerät plus 900 € (brutto) */
 const ECKE_REF = { egg: 'c800_bge_l', wok: 'c800_1ftl_bfw', arm: 'c800_1ftr_sp', tp: 'hot_table', zh: 'beer_cube' }, ECKE_AUF = 900;
 function eckePreis(it) { const g = it.ger || {}; const k = Object.keys(ECKE_REF).find(x => g[x] && g[x] !== 'ohne'); return (CAT[k ? ECKE_REF[k] : 'c800_1ftr'].preis || 0) + ECKE_AUF; }
@@ -383,7 +389,7 @@ function buildCatalog() {
   DB.cubes.filter(c => !c.hidden).forEach(c => { (fam[c.kat] = fam[c.kat] || []).push(c); });
   const order = ['Ecke', 'Basic', 'Flügeltüren', 'Spülbecken', 'Schubkasten', 'Grill', 'Einbaugerät', 'Sondercubes'];
   Object.keys(fam).sort((a, b) => order.indexOf(a) - order.indexOf(b)).forEach(k => {
-    box.appendChild(el('div', { className: 'fam' }, k === 'Ecke' ? 'Winkelküche · Ecke (1 pro Küche)' : k));
+    box.appendChild(el('div', { className: 'fam' }, k === 'Ecke' ? 'Winkelküche · Ecke (bis zu 2 für U-Form)' : k));
     if (k === 'Sondercubes') box.appendChild(el('p', { className: 'hint' }, 'Sondercubes sind keine Standardprodukte. Preis und Lieferzeit werden vor der Auftragsbestätigung neu geprüft.'));
     fam[k].forEach(c => { const b = el('button', { className: 'cat' }, `<img class="th" src="img/cube_${c.id}.jpg" alt=""><span class="t">${c.name}<small>${c.w} × ${c.d} × ${c.h} mm${c.code ? ' · ' + c.code : ''}</small></span><span class="p">${dot(c.id)}${c.sonder ? 'Sonder' : ''}${showP() ? (c.sonder ? ' · ' : '') + (c.preis ? 'ab ' + c.preis.toLocaleString('de-DE') + ' €' : 'Anfrage') : ''}</span>`); b.onclick = () => addItem(c.id); box.appendChild(b); });
   });
@@ -403,7 +409,7 @@ function slot(k) { /* Einfügepunkt k = vor Position k+1 (0 = ganz vorne) */
   const b = el('button', { type: 'button', title: 'Nächster Cube wird ' + where + ' eingefügt' }, '＋ <span>' + (act ? 'Cube hier einfügen (' + where + ')' : where) + '</span>');
   b.onclick = () => { insAfter = last ? null : uidPrev; toast('Der nächste Cube aus dem Katalog wird ' + where + ' eingefügt.'); renderItems(); const c = $('#catList'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   d.appendChild(b);
-  if (!items.some(i => CAT[i.model].ecke) && items.length) { const e = el('button', { type: 'button', className: 'ecke', title: 'Ecke (1120 × 1120 mm) ' + where + ' einsetzen. Die Küche läuft danach rechtwinklig weiter.' }, '⌐ Ecke'); e.onclick = () => { insAfter = last ? null : uidPrev; addItem('ecke45'); }; d.appendChild(e); }
+  if (items.filter(i => CAT[i.model].ecke).length < 2 && items.length) { const e = el('button', { type: 'button', className: 'ecke', title: 'Ecke (1120 × 1120 mm) ' + where + ' einsetzen. Die Küche läuft danach rechtwinklig weiter (mit zwei Ecken als U).' }, '⌐ Ecke'); e.onclick = () => { insAfter = last ? null : uidPrev; addItem('ecke45'); }; d.appendChild(e); }
   return d;
 }
 function renderItems() {
@@ -438,14 +444,14 @@ function renderItems() {
 }
 function renderSum() {
   const t = totals(), L = layout();
-  $('#dims').textContent = !items.length ? '' : (L.ecke ? `Winkelküche: Schenkel hinten ${Math.round(L.maxx - L.minx)} mm, Schenkel rechts ${Math.round(L.maxz - L.minz)} mm · ${items.length} Cubes` : `Gesamt ${Math.round(L.W)} mm breit · ${items.length} Cube${items.length > 1 ? 's' : ''}`);
+  $('#dims').textContent = !items.length ? '' : (L.ecke2 ? `U-Küche: ${Math.round(L.maxx - L.minx)} × ${Math.round(L.maxz - L.minz)} mm · ${items.length} Cubes` : L.ecke ? `Winkelküche: Schenkel hinten ${Math.round(L.maxx - L.minx)} mm, Schenkel rechts ${Math.round(L.maxz - L.minz)} mm · ${items.length} Cubes` : `Gesamt ${Math.round(L.W)} mm breit · ${items.length} Cube${items.length > 1 ? 's' : ''}`);
   let h = ''; t.per.forEach((p, i) => { const id = items[i].model; h += `<div class="l"><span>${dot(id)}${i + 1} · ${CAT[id].name}</span>${showP() ? `<span>${eur(p.s)}</span>` : ''}</div>`; });
   if (showP()) {
     if (t.disc) h += `<div class="l"><span>Rabatt ${t.rab} %</span><span>− ${eur(t.disc)}</span></div>`;
     h += `<div class="l t"><span>Summe inkl. MwSt.</span><span>${eur(t.total)}</span></div>`;
     if (t.open) h += '<div class="warn" style="margin:6px 0 0">Positionen „auf Anfrage“ sind nicht enthalten.</div>';
   } else h += '<p class="hint" style="margin:8px 0 0">Ihr persönliches Angebot mit allen Preisen erhalten Sie, sobald Sie unten Ihre E-Mail-Adresse angeben.</p>';
-  if (INTERN) { const c = { rot: 0, orange: 0, gruen: 0 }; items.forEach(i => { const a = AMPEL[i.model]; if (a) c[a.status]++; }); h += `<div class="amplg"><i class="amp rot"></i>${c.rot} rot <i class="amp orange"></i>${c.orange} orange <i class="amp gruen"></i>${c.gruen} grün <small>(Beschaffungsstatus je Cube, Details beim Punkt)</small></div>`; }
+  if (INTERN) { const c = { rot: 0, orange: 0, gruen: 0 }; items.forEach(i => { const a = AMPEL[bid(i.model)]; if (a) c[a.status]++; }); h += `<div class="amplg"><i class="amp rot"></i>${c.rot} rot <i class="amp orange"></i>${c.orange} orange <i class="amp gruen"></i>${c.gruen} grün <small>(Beschaffungsstatus je Cube, Details beim Punkt)</small></div>`; }
   if (items.some(i => CAT[i.model].sonder)) h += '<div class="warn" style="margin:6px 0 0">Enthält Sondercubes: Preis und Lieferzeit werden vor Auftragsbestätigung neu geprüft.</div>';
   $('#sum').innerHTML = items.length ? h : '<p class="hint">Noch keine Cubes gewählt.</p>';
   $('#btnUsdz').disabled = $('#btnPrint').disabled = $('#btnSend').disabled = $('#btnMail').disabled = $('#btnSave').disabled = $('#btnText').disabled = !items.length;
@@ -465,7 +471,7 @@ function applySides() {
 function refresh() { items.forEach(it => { if (CAT[it.model].ecke) eckeDevices(it); }); const sig = items.map(i => i.uid).join(','); if (autoSides && sig !== lastSig) applySides(); lastSig = sig; renderItems(); renderSum(); want(); }
 let insAfter = null;
 async function addItem(id) {
-  if (CAT[id].ecke && items.some(i => CAT[i.model].ecke)) { toast('Es ist nur eine Ecke pro Küche möglich.'); return; }
+  if (CAT[id].ecke) { const n = items.filter(i => CAT[i.model].ecke).length; if (n >= 2) { toast('Mehr als zwei Ecken (U-Form) sind nicht möglich.'); return; } id = items.some(i => i.model === 'ecke45') ? 'ecke45b' : 'ecke45'; }
   try { $('#loading').style.display = 'flex'; $('#loading').textContent = 'Lade Modell …'; await loadModel(id); }
   catch (e) { toast('Fehler: ' + e.message); $('#loading').style.display = 'none'; return; }
   $('#loading').style.display = 'none';
@@ -742,9 +748,9 @@ function payloadFull(reason) {
     kontakt: { name: $('#fName').value.trim(), email: $('#fMail').value.trim(), ort: $('#fOrt').value.trim(), firma: $('#fHaendler').value.trim(), projekt: $('#fKunde').value.trim() },
     kueche: { farbe_id: S.farbe, stein_id: st.id, farbe: f.name, farbe_kat: f.kat, farbe_rgb_individuell: f.id === 'individuell' ? S.custom : null, platte: st.name, platte_art: st.art, platte_dicke_mm: S.dicke, oberflaeche: S.ober, gesamtbreite_mm: Math.round(L.W) },
     beratung: window.WIZ_ANSWERS || null,
-    cubes: items.map((it, i) => { const c = CAT[it.model]; return { pos: i + 1, id: c.id, code: c.code, name: c.name, familie: c.familie, sonder: !!c.sonder, b: c.w, t: c.d, h: c.h, seitenwand: it.seite, rueckwand: it.rueck, zwischenboden: it.zwischen, geraete: it.ger || {}, aufstellung: it.aufst, elektrik: it.elektrik, bodenplatte: it.bodenp, deckblech: it.deckb, arbeitsplatte: it.platte, hinweis: it.text || '', positionen: t.per[i].L.map(l => ({ text: l.t, eur: l.e })), summe_eur: t.per[i].s }; }),
-    kalkulation: reason === 'datei' ? undefined : t.per.map((p, i) => ({ pos: i + 1, id: items[i].model, summe_eur: p.s, zeilen: p.L.map(l => ({ text: l.t, eur: l.e })) })),
-    ampel: reason === 'datei' ? undefined : items.map((it, i) => ({ pos: i + 1, id: it.model, status: (AMPEL[it.model] || {}).status || 'rot', gruende: (AMPEL[it.model] || {}).gruende || [] })),
+    cubes: items.map((it, i) => { const c = CAT[it.model]; return { pos: i + 1, id: bid(c.id), code: c.code, name: c.name, familie: c.familie, sonder: !!c.sonder, b: c.w, t: c.d, h: c.h, seitenwand: it.seite, rueckwand: it.rueck, zwischenboden: it.zwischen, geraete: it.ger || {}, aufstellung: it.aufst, elektrik: it.elektrik, bodenplatte: it.bodenp, deckblech: it.deckb, arbeitsplatte: it.platte, hinweis: it.text || '', positionen: t.per[i].L.map(l => ({ text: l.t, eur: l.e })), summe_eur: t.per[i].s }; }),
+    kalkulation: reason === 'datei' ? undefined : t.per.map((p, i) => ({ pos: i + 1, id: bid(items[i].model), summe_eur: p.s, zeilen: p.L.map(l => ({ text: l.t, eur: l.e })) })),
+    ampel: reason === 'datei' ? undefined : items.map((it, i) => ({ pos: i + 1, id: bid(it.model), status: (AMPEL[bid(it.model)] || {}).status || 'rot', gruende: (AMPEL[bid(it.model)] || {}).gruende || [] })),
     summe_eur: t.sum, rabatt_pct: t.rab, angebotssumme_eur: t.total, positionen_auf_anfrage: t.open, enthaelt_sondercubes: items.some(i => CAT[i.model].sonder)
   };
 }
@@ -762,7 +768,7 @@ function sendConfig(reason, manual) {
 async function init() {
   try { const r = await fetch('config.json'); if (r.ok) CFG = { ...CFG, ...(await r.json()) }; } catch (e) { console.warn('config.json fehlt – Standardwerte'); }
   try { initGL(); } catch (e) { $('#loading').textContent = 'WebGL-Fehler: ' + e.message; return; }
-  DB = await (await fetch('data/katalog.json')).json(); DB.cubes.forEach(c => CAT[c.id] = c);
+  DB = await (await fetch('data/katalog.json')).json(); DB.cubes.forEach(c => CAT[c.id] = c); if (CAT.ecke45) CAT.ecke45b = { ...CAT.ecke45, id: 'ecke45b', base: 'ecke45', hidden: true };
   try { const ar = await fetch('data/ampel.json'); if (ar.ok) AMPEL = await ar.json(); } catch (e) { console.warn('ampel.json fehlt'); }
   if (INTERN && !Object.keys(AMPEL).length) INTERN = false; /* interne Ansicht nur, wenn die interne Datei data/ampel.json vorhanden ist */
   fillSelects(); buildCatalog(); renderSum();
