@@ -1,0 +1,110 @@
+{
+ "version": 1,
+ "session": "nrmi56m0",
+ "zeit": "2026-12-18T18:33:15.894Z",
+ "anlass": "anfrage",
+ "seite": "http://localhost:8765/index.html",
+ "kontakt": {
+  "name": "Max Muster",
+  "email": "max@beispiel.de",
+  "ort": "74889 Sinsheim",
+  "firma": "Muster Gartenbau",
+  "projekt": "Terrasse Müller"
+ },
+ "kueche": {
+  "farbe": "Eisenglimmer Grau DB 703",
+  "farbe_kat": 1,
+  "farbe_rgb_individuell": null,
+  "platte": "Nero Assoluto",
+  "platte_art": "granit",
+  "platte_dicke_mm": 20,
+  "oberflaeche": "gebuerstet",
+  "gesamtbreite_mm": 1600
+ },
+ "cubes": [
+  {
+   "pos": 1,
+   "id": "basic",
+   "code": "KC-OC-C800B",
+   "name": "Basic Cube 80, offener Korpus",
+   "familie": "Basic Cube",
+   "b": 800,
+   "t": 800,
+   "h": 860,
+   "seitenwand": "ohne",
+   "rueckwand": "logo",
+   "zwischenboden": "ohne",
+   "aufstellung": "fuesse",
+   "elektrik": "ohne",
+   "arbeitsplatte": true,
+   "hinweis": "",
+   "positionen": [
+    {
+     "text": "Basic Cube · Basic Cube 80, offener Korpus (KC-OC-C800B)",
+     "eur": 1695
+    },
+    {
+     "text": "Beschichtung Korpus Eisenglimmer Grau DB 703 (Kat. 1)",
+     "eur": 175
+    },
+    {
+     "text": "Rückwand mit KC-Logo",
+     "eur": 225
+    },
+    {
+     "text": "Beschichtung Rückwand",
+     "eur": 49.5
+    },
+    {
+     "text": "Arbeitsplatte Nero Assoluto Granit 20 mm gebürstet · 800×800 mm",
+     "eur": 260.8
+    }
+   ],
+   "summe_eur": 2405.3
+  },
+  {
+   "pos": 2,
+   "id": "c800_2sk",
+   "code": "KC-OC-C800-2SK",
+   "name": "Cube 80, zwei Schubkästen",
+   "familie": "2/2 Touch Open",
+   "b": 800,
+   "t": 800,
+   "h": 860,
+   "seitenwand": "ohne",
+   "rueckwand": "logo",
+   "zwischenboden": "ohne",
+   "aufstellung": "fuesse",
+   "elektrik": "ohne",
+   "arbeitsplatte": true,
+   "hinweis": "",
+   "positionen": [
+    {
+     "text": "2/2 Touch Open · Cube 80, zwei Schubkästen (KC-OC-C800-2SK)",
+     "eur": 3250
+    },
+    {
+     "text": "Beschichtung Korpus Eisenglimmer Grau DB 703 (Kat. 1)",
+     "eur": 175
+    },
+    {
+     "text": "Rückwand mit KC-Logo",
+     "eur": 225
+    },
+    {
+     "text": "Beschichtung Rückwand",
+     "eur": 49.5
+    },
+    {
+     "text": "Arbeitsplatte Nero Assoluto Granit 20 mm gebürstet · 800×800 mm",
+     "eur": 260.8
+    }
+   ],
+   "summe_eur": 3960.3
+  }
+ ],
+ "summe_eur": 6365.6,
+ "rabatt_pct": 0,
+ "angebotssumme_eur": 6365.6,
+ "positionen_auf_anfrage": false
+}

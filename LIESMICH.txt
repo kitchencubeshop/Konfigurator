@@ -1,0 +1,33 @@
+Kitchencube Händlerkonfigurator (Vorabversion)
+
+Eigene Webseite ohne Fremdbibliotheken. Zum Betrieb den ganzen Ordner auf einen Webserver legen
+(z. B. kitchencube.shop/haendler/) und index.html öffnen. Direktes Öffnen per Doppelklick (file://) funktioniert nicht,
+weil der Browser dann die Modelle nicht laden darf.
+
+data/katalog.json   Cubes, Preise (aus der Präsentation), Farben, Steine, Optionspreise -> hier Preise anpassen
+data/*.kcm.gz       reduzierte 3D-Modelle der Cubes
+data/NeroAssoluto.png  Steintextur Nero Assoluto
+
+--- Stand 19.12.2026 ---
+Katalog: 25 Cubes (Namen nach Ihrem STEP-Paket), neu: Flammkraft Block Ds (C880), Ecke 45 (ohne Spuele), 1 Fluegeltuer & Bofun-Wok (L), Sockel BGE Large.
+Steine: 36 Granite mit Foto-Textur (data/steine/), 9 davon mit Preis, 5 Preissteine ohne Foto sind angenaehert. Preise/Namen in data/katalog.json aenderbar.
+Ecke: pro Kueche eine Ecke, Aufbau von links nach rechts, rechter Schenkel an der rechten Wand. Preis Ecke: auf Anfrage.
+Fuer Fotos: index.html?foto=1 blendet die Bedienelemente aus.
+
+--- Beratung (Stand 19.12.2026) ---
+Neu: wizard.js / wizard.css / img/ . Beim Start oeffnet die gefuehrte Beratung (Platz, Kochen, Stil, Vorschlag, Produktschulung).
+Die Antworten gehen als Feld "beratung" im Webhook-Payload an Kitchencube. Texte der Produktschulung stehen oben in wizard.js (KNOW).
+Aufruf ohne Beratung: index.html?nowiz=1 . Bilder neu erzeugen: img/*.jpg ersetzen (cube_<id>.jpg, hero_*.jpg, opt_*.jpg).
+
+
+Stand 19.12.2026 (Update): Logo und Markenfarben (Grau #646363, Gelb #FECC00) eingebaut, Beratung mit Geraete-zuerst-Ablauf, automatische Seiten-/Rueckwaende, Beer/Hot-Table/Cool-Cube, Block Ds, Zwischenboden-Regeln.
+Schrift: erbt von der Shopify-Seite (Raleway in der Vorlage).
+
+
+--- Stand 19.12.2026 (Abend) ---
+Neu: Geraete in der Ecke (3D), Flying Kamado als eigene Auswahl, Cubes zwischen zwei Cubes einfuegen und verschieben, Handy-Ansicht, Zwischenboden bei Basic, Merkblaetter (docs/), Frontbilder aus der CAD.
+Einbau: siehe einbau/EINBAU_Shopify.md
+
+
+--- Stand 20.12.2026 (Abend) ---
+Preise unsichtbar (config.json preiseAnzeigen), Angebot erst nach E-Mail, Einfuegepunkte (＋) vorn/mitte/hinten, Ecke oben im Katalog und per ⌐ Ecke an der Einfuegestelle, interne Ansicht mit Ampel (?intern=1 plus data/ampel.json). Siehe einbau/EINBAU_Shopify.md.

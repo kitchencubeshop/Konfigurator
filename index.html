@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kitchencube Händlerkonfigurator</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="wizard.css">
+</head>
+<body>
+<header>
+  <div class="brand"><b>KITCHENCUBE</b><span>Händlerkonfigurator · Standard-Cubes</span></div>
+  <div class="hdr-actions">
+    <button id="btnUsdz" class="primary" disabled>AR-Datei (USDZ) erzeugen</button>
+    <button id="btnPrint" disabled title="Ihr Angebot mit Preisen erhalten Sie nach Angabe Ihrer E-Mail-Adresse">Angebot (PDF)</button>
+    <button id="btnSave" disabled title="Speichert Ihre Küche als Datei, die Sie uns senden oder später wieder laden können">Konfiguration speichern</button>
+    <button id="btnText" disabled title="Zeigt die Konfiguration als Text zum Kopieren, falls der Download nicht klappt">Als Text</button>
+    <button id="btnLoad" title="Eine gespeicherte Konfiguration wieder öffnen">Laden</button><input type="file" id="fileLoad" accept=".json,application/json" hidden>
+    <button id="btnSend" disabled hidden>Anfrage an Kitchencube senden</button>
+  </div>
+</header>
+<main>
+  <aside id="catalog">
+    <h2>1 · Cubes wählen</h2>
+    <p class="hint" id="priceHint" style="margin-top:-4px"></p>
+    <p class="hint">Antippen fügt den Cube an der markierten Stelle ein (Standard: <b>hinten</b>). Mit den <b>＋</b>-Punkten in der Küchenliste rechts wählen Sie, ob ein Cube ganz vorne, zwischen zwei Cubes oder hinten eingesetzt wird. Die <b>Ecke</b> setzen Sie dort mit „⌐ Ecke“ ein.</p>
+    <div id="catList"></div>
+  </aside>
+  <section id="stage">
+    <canvas id="gl"></canvas>
+    <div id="loading">Lade Modelle…</div>
+    <div id="viewbar">
+      <button data-v="front">Vorne</button><button data-v="iso">3D</button><button data-v="top">Oben</button>
+    </div>
+    <div id="dims"></div>
+  </section>
+  <aside id="config">
+    <h2>2 · Küche</h2>
+    <div class="grp">
+      <label>Farbe Korpus / Seitenwand / Rückwand</label>
+      <select id="selFarbe"></select>
+      <input type="color" id="colCustom" value="#555555" hidden>
+      <label>Arbeitsplatte</label>
+      <select id="selStein"></select>
+      <div class="row" style="align-items:center;margin-top:6px"><img id="stoneThumb" width="56" height="56" style="border-radius:6px;object-fit:cover" hidden alt=""><small id="stoneNote" style="color:#8a5a00"></small></div>
+      <div class="row">
+        <select id="selDicke"><option value="20">20 mm</option><option value="30">30 mm</option></select>
+        <select id="selOber"><option value="gebuerstet">gebürstet</option><option value="poliert">poliert</option></select>
+      </div>
+    </div>
+    <h2>3 · Reihenfolge &amp; Optionen</h2>
+    <div class="row"><button id="btnSide" class="small">Außen-Seitenwände automatisch</button></div>
+    <div id="items"></div>
+    <div id="sum"></div>
+    <details class="grp" open><summary>Ihr Angebot: E-Mail-Adresse angeben</summary>
+      <label>Name</label><input id="fName" autocomplete="name" placeholder="Vor- und Nachname">
+      <label>E-Mail</label><input id="fMail" type="email" autocomplete="email" placeholder="name@beispiel.de">
+      <label>PLZ / Ort</label><input id="fOrt" autocomplete="postal-code" placeholder="z. B. 74889 Sinsheim">
+      <label>Firma (Händler / Planer, falls zutreffend)</label><input id="fHaendler" placeholder="Firma">
+      <label>Projekt / Kommission</label><input id="fKunde" placeholder="z. B. Terrasse Müller">
+      <input id="fNr" type="hidden">
+      <div id="rabattBox" hidden><label>Rabatt %</label><input id="fRabatt" type="number" value="0" min="0" max="60" step="0.5"></div>
+      <label class="chk" id="consentBox" hidden><input type="checkbox" id="fConsent"> <span>Ich bin einverstanden, dass meine Konfiguration und meine Angaben an Kitchencube übermittelt werden, damit man mir ein Angebot machen und mich kontaktieren kann. <span id="dsLink"></span></span></label>
+    </details>
+  </aside>
+</main>
+<div id="toast"></div>
+<div id="busy"><div><b id="busyT">…</b><div class="bar"><i id="busyB"></i></div></div></div>
+<section id="print"></section>
+<script src="app.js"></script>
+<script src="wizard.js"></script>
+</body>
+</html>

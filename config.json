@@ -1,0 +1,9 @@
+{
+  "firma": "Kitchencube",
+  "webhookUrl": "",
+  "datenschutzUrl": "https://kitchencube.shop/policies/privacy-policy",
+  "einwilligungPflicht": true,
+  "zeichnung": false,
+  "rabattFeld": false,
+  "preiseAnzeigen": false
+}
