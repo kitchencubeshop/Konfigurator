@@ -83,3 +83,7 @@ body.foto header,body.foto aside,body.foto #viewbar,body.foto #dims{display:none
 body.intern header .brand span:after{content:' · INTERN (Preise und Beschaffungsstatus sichtbar)';color:#FECC00;font-weight:700}
 
 .item .ih{cursor:pointer}.item .ih:after{content:'▾';color:#888;margin-left:2px}.item.open .ih:after{content:'▴'}.item:not(.open) .opts{display:none}
+/* Aktionen unten in der Konfig-Spalte, nach den Kontaktdaten */
+#actions{display:flex;flex-direction:column;gap:8px;margin:8px 0 24px}
+#actions button{width:100%;padding:12px;text-align:center}
+#actions #btnLoad,#actions #btnText,#actions #btnSave,#actions #btnPrint{padding:8px}
