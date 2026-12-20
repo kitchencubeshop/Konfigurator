@@ -299,19 +299,19 @@ function drawScene(VP, eye, flat) {
   }
 }
 function resize() { const d = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== (w * d | 0) || cv.height !== (h * d | 0)) { cv.width = w * d | 0; cv.height = h * d | 0; } }
-function render() {
-  needs = false; if (!gl || !prog) return; resize();
+function render() { needs = false; if (!gl || !prog) return; resize(); drawFrame(); }
+function drawFrame() {
   const eye = [cam.tx + cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw), cam.ty + cam.dist * Math.sin(cam.pitch), cam.tz + cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw)];
   const P = M.persp(0.62, cv.width / cv.height, 100, 60000), V = M.look(eye, [cam.tx, cam.ty, cam.tz], [0, 1, 0]);
   gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(SCENE.sky[0], SCENE.sky[1], SCENE.sky[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   drawScene(M.mul(P, V), eye, false);
 }
 const want = () => { if (!needs) { needs = true; requestAnimationFrame(render); } };
-function fitCam(view) {
+function fitCam(view, quiet) {
   const L = layout(), W = Math.max(L.W, 900), H = Math.max(1000, ...L.pl.map(p => p.c.h));
   cam.tx = L.cx; cam.ty = H * .45; cam.tz = L.cz; cam.dist = (Math.max(W * 1.05, H * 1.7) / Math.tan(0.31) * .62 + L.maxD * .5) * (L.ecke ? 1.3 : 1);
   if (view === 'front') { cam.yaw = 0; cam.pitch = 0.08; } else if (view === 'top') { cam.yaw = 0; cam.pitch = 1.5; cam.dist *= 1.05; } else { cam.yaw = -0.55; cam.pitch = 0.45; }
-  want();
+  if (!quiet) want();
 }
 (function pointer() {
   const pts = new Map(); let pd = 0;
@@ -735,6 +735,13 @@ async function loadConfigFile(file) {
     Object.assign(it, { seite: c.seitenwand, rueck: c.rueckwand, zwischen: c.zwischenboden, aufst: c.aufstellung, elektrik: c.elektrik, bodenp: c.bodenplatte || 'ohne', deckb: c.deckblech || 'ohne', platte: !!c.arbeitsplatte, text: c.hinweis || '', ger: { ...(c.geraete || {}) } }); }
   autoSides = false; await ensureStone(); showThumb(); refresh(); fitCam('iso'); toast('Konfiguration geladen.');
 }
+/* Fotos der Küche (3D-Ansicht und Draufsicht) für Angebot-PDF */
+function snap(view, w, h) {
+  try {
+    const keep = { ...cam }, kw = cv.width, kh = cv.height; fitCam(view, true); cam.dist *= view === 'top' ? 0.8 : 0.68; cv.width = w; cv.height = h; drawFrame();
+    const url = cv.toDataURL('image/jpeg', 0.82); Object.assign(cam, keep); cv.width = kw; cv.height = kh; want(); return url;
+  } catch (e) { console.warn('snap', e); return null; }
+}
 /* ---------- Übermittlung an Kitchencube ---------- */
 function payload(reason) {
   const p = payloadFull(reason);
@@ -751,6 +758,7 @@ function payloadFull(reason) {
     cubes: items.map((it, i) => { const c = CAT[it.model]; return { pos: i + 1, id: bid(c.id), code: c.code, name: c.name, familie: c.familie, sonder: !!c.sonder, b: c.w, t: c.d, h: c.h, seitenwand: it.seite, rueckwand: it.rueck, zwischenboden: it.zwischen, geraete: it.ger || {}, aufstellung: it.aufst, elektrik: it.elektrik, bodenplatte: it.bodenp, deckblech: it.deckb, arbeitsplatte: it.platte, hinweis: it.text || '', positionen: t.per[i].L.map(l => ({ text: l.t, eur: l.e })), summe_eur: t.per[i].s }; }),
     kalkulation: reason === 'datei' ? undefined : t.per.map((p, i) => ({ pos: i + 1, id: bid(items[i].model), summe_eur: p.s, zeilen: p.L.map(l => ({ text: l.t, eur: l.e })) })),
     ampel: reason === 'datei' ? undefined : items.map((it, i) => ({ pos: i + 1, id: bid(it.model), status: (AMPEL[bid(it.model)] || {}).status || 'rot', gruende: (AMPEL[bid(it.model)] || {}).gruende || [] })),
+    foto_iso: reason === 'datei' || !items.length ? undefined : snap('iso', 1200, 800), foto_top: reason === 'datei' || !items.length ? undefined : snap('top', 1000, 700),
     summe_eur: t.sum, rabatt_pct: t.rab, angebotssumme_eur: t.total, positionen_auf_anfrage: t.open, enthaelt_sondercubes: items.some(i => CAT[i.model].sonder)
   };
 }
