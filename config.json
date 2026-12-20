@@ -1,6 +1,6 @@
 {
   "firma": "Kitchencube",
-  "webhookUrl": "",
+  "webhookUrl": "https://script.google.com/macros/s/AKfycbw5F3QRiZIz0GF6iDbTZFnlNTrjMM9sRPhZZHYYskEQpKjDr0CevgYUsna9wsazmq2F/exec",
   "datenschutzUrl": "https://kitchencube.shop/policies/privacy-policy",
   "einwilligungPflicht": true,
   "zeichnung": false,
