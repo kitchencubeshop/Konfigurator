@@ -448,7 +448,7 @@ function renderSum() {
   if (INTERN) { const c = { rot: 0, orange: 0, gruen: 0 }; items.forEach(i => { const a = AMPEL[i.model]; if (a) c[a.status]++; }); h += `<div class="amplg"><i class="amp rot"></i>${c.rot} rot <i class="amp orange"></i>${c.orange} orange <i class="amp gruen"></i>${c.gruen} grün <small>(Beschaffungsstatus je Cube, Details beim Punkt)</small></div>`; }
   if (items.some(i => CAT[i.model].sonder)) h += '<div class="warn" style="margin:6px 0 0">Enthält Sondercubes: Preis und Lieferzeit werden vor Auftragsbestätigung neu geprüft.</div>';
   $('#sum').innerHTML = items.length ? h : '<p class="hint">Noch keine Cubes gewählt.</p>';
-  $('#btnUsdz').disabled = $('#btnPrint').disabled = $('#btnSend').disabled = $('#btnSave').disabled = $('#btnText').disabled = !items.length;
+  $('#btnUsdz').disabled = $('#btnPrint').disabled = $('#btnSend').disabled = $('#btnMail').disabled = $('#btnSave').disabled = $('#btnText').disabled = !items.length;
 }
 function move(i, d) { const j = i + d; if (j < 0 || j >= items.length) return; [items[i], items[j]] = [items[j], items[i]]; refresh(); }
 let autoSides = true, lastSig = '';
@@ -708,6 +708,17 @@ function saveConfig() {
   const blob = new Blob([JSON.stringify(p, null, 1)], { type: 'application/json' }), u = URL.createObjectURL(blob), a = el('a', { href: u, download: fname('.json') });
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Konfiguration gespeichert. Diese Datei können Sie uns senden.', 5000);
 }
+
+function mailAnfrage() {
+  if (!items.length) return;
+  const m = $('#fMail').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) { toast('Bitte geben Sie unten Ihre E-Mail-Adresse an, damit wir Ihnen antworten können.', 6000); const dt = $('#fMail').closest('details'); if (dt) dt.open = true; $('#fMail').focus(); $('#fMail').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  saveConfig();
+  const p = payload('datei'), k = p.kontakt || {}, ku = p.kueche || {};
+  const z = p.cubes.map(c => c.pos + '. ' + c.name + ' (' + c.b + ' mm) · Seitenwand ' + c.seitenwand + ', Rückwand ' + c.rueckwand).join('\n');
+  const body = 'Guten Tag,\n\nich interessiere mich für diese Küche aus dem Kitchencube-Konfigurator:\n\n' + z + '\n\nFarbe: ' + ku.farbe + '\nArbeitsplatte: ' + ku.platte + '\nGesamtbreite: ' + ku.gesamtbreite_mm + ' mm\n\nName: ' + (k.name || '') + '\nE-Mail: ' + m + '\nOrt: ' + (k.ort || '') + '\n\nBitte senden Sie mir ein Angebot.\n\n(Die Konfigurationsdatei wurde soeben heruntergeladen. Bitte hier als Anhang einfügen.)';
+  setTimeout(() => { location.href = 'mailto:' + (CFG.anfrageMail || 'info@kitchencube.shop') + '?subject=' + encodeURIComponent('Anfrage Konfigurator' + (k.name ? ': ' + k.name : '')) + '&body=' + encodeURIComponent(body); }, 700);
+}
 async function loadConfigFile(file) {
   let p; try { p = JSON.parse(await file.text()); } catch (e) { toast('Datei nicht lesbar.'); return; }
   if (!p || !Array.isArray(p.cubes) || !p.cubes.length) { toast('Keine Konfiguration in der Datei.'); return; }
@@ -767,7 +778,7 @@ async function init() {
   $('#btnSide').onclick = () => { autoSides = true; applySides(); refresh(); };
   $('#rabattBox').hidden = !CFG.rabattFeld;
   if (CFG.webhookUrl) { $('#consentBox').hidden = false; $('#btnSend').hidden = false; $('#btnSend').onclick = () => sendConfig('anfrage', true); if (CFG.datenschutzUrl) $('#dsLink').innerHTML = '<a href="' + CFG.datenschutzUrl + '" target="_blank" rel="noopener">Datenschutz</a>'; }
-  $('#btnUsdz').onclick = doUsdz; $('#btnPrint').onclick = doPrint; $('#btnSave').onclick = saveConfig; $('#btnText').onclick = showConfigText; $('#btnLoad').onclick = () => $('#fileLoad').click(); $('#fileLoad').onchange = e => { if (e.target.files[0]) loadConfigFile(e.target.files[0]); e.target.value = ''; };
+  $('#btnUsdz').onclick = doUsdz; $('#btnPrint').onclick = doPrint; $('#btnSave').onclick = saveConfig; $('#btnMail').onclick = mailAnfrage; $('#btnMail').hidden = !!CFG.webhookUrl; $('#btnText').onclick = showConfigText; $('#btnLoad').onclick = () => $('#fileLoad').click(); $('#fileLoad').onchange = e => { if (e.target.files[0]) loadConfigFile(e.target.files[0]); e.target.value = ''; };
   if (/[?&]foto=1/.test(location.search)) document.body.classList.add('foto');
   window.__kc = { refresh, SCENE, ensureStone, items, addItem, layout, buildUsdz, loadModel, MODELS, CAT, S, render, fitCam, cam, doPrint, get DB() { return DB; } };
   want();
