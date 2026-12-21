@@ -675,8 +675,13 @@ async function doPrint() {
   if (CFG.vorschau) { toast('Vorschau-Modus: AR-Datei und Angebots-PDF gibt es in der Version auf Ihrer Domain.', 7000); return; }
   if (!INTERN) { const m = $('#fMail').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) { toast('Bitte geben Sie unten Ihre E-Mail-Adresse an, dann erhalten Sie Ihr Angebot.', 6000); const dt = $('#fMail').closest('details'); if (dt) dt.open = true; $('#fMail').focus(); $('#fMail').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     if (CFG.webhookUrl && CFG.einwilligungPflicht && !$('#fConsent').checked) { toast('Bitte zuerst die Einwilligung ankreuzen, damit wir Ihnen das Angebot zusenden dürfen.', 6000); $('#fConsent').focus(); return; } }
+  busy(true, 'Ihr Angebot wird erstellt …', .3); await tick();
+  try {
+    const p0 = payload('angebot'), u8 = await makeAngebotPdf(p0), blob = new Blob([u8], { type: 'application/pdf' }), u = URL.createObjectURL(blob), a = el('a', { href: u, download: fname('.pdf') });
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000);
+    sendConfig('angebot', false, pdfToB64(u8)); busy(false); toast('Ihr Angebot wurde als PDF erstellt.', 5000); return;
+  } catch (e) { console.warn('PDF-Erstellung fehlgeschlagen, Druckansicht', e); }
   sendConfig('angebot');
-  busy(true, 'Angebot und Zeichnung werden erstellt …', .3); await tick();
   const L = layout(), t = totals(), f = farbeObj(), st = steinObj();
   let rf, rt; if (CFG.zeichnung) { const px = Math.min(1.0, 2200 / (L.W + 240)); cv.style.visibility = 'hidden'; rf = renderView('front', L, px); rt = renderView('top', L, px); cv.style.visibility = ''; resize(); want(); }
   const date = new Date().toLocaleDateString('de-DE'), F = id => ($(id).value || '–').replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])); 
@@ -762,12 +767,24 @@ function payloadFull(reason) {
     summe_eur: t.sum, rabatt_pct: t.rab, angebotssumme_eur: t.total, positionen_auf_anfrage: t.open, enthaelt_sondercubes: items.some(i => CAT[i.model].sonder)
   };
 }
+function pdfRows() {
+  return items.map((it, i) => {
+    const c = CAT[it.model], r = [['Farbe', farbeObj().name], ['Arbeitsplatte', it.platte ? steinObj().name + (steinObj().art === 'granit' ? ' Granit ' : ' Keramik ') + S.dicke + ' mm' : 'ohne'], ['Maße', c.w + ' x ' + c.d + ' x ' + c.h + ' mm'], ['Seitenwand', OPT_LABEL.seite[it.seite] || it.seite], ['Rückwand', OPT_LABEL.rueck[it.rueck] || it.rueck], ['Zwischenboden', OPT_LABEL.zwischen[it.zwischen] || it.zwischen], ['Aufstellung', OPT_LABEL.aufst[it.aufst] || it.aufst], ['Elektrik', OPT_LABEL.elektrik[it.elektrik] || it.elektrik]];
+    if (it.bodenp && it.bodenp !== 'ohne') r.push(['Bodenplatte', OPT_LABEL.bodenplatte[it.bodenp] || it.bodenp]);
+    (c.geraete || []).forEach(g => { const v = (it.ger || {})[g.key]; if (v && v !== 'ohne') { const o = g.opts.find(x => x.id === v); r.push([g.label, o ? o.name : v]); } });
+    if (it.text) r.push(['Hinweis', it.text]); else if (c.hinweis) r.push(['Hinweis', c.hinweis]);
+    return r;
+  });
+}
+async function makeAngebotPdf(p) { const u8 = await buildAngebotPdf(p, pdfRows()); return u8; }
 const sentKeys = new Set();
-function sendConfig(reason, manual) {
+async function sendConfig(reason, manual, pdfB64) {
   if (!CFG.webhookUrl || !items.length) { if (manual) toast('Versand ist nicht eingerichtet.'); return false; }
   if (CFG.einwilligungPflicht && !$('#fConsent').checked) { if (manual) { toast('Bitte zuerst die Einwilligung zur Übermittlung ankreuzen.'); $('#fConsent').focus(); } return false; }
-  const body = JSON.stringify(payload(reason)), key = reason + '|' + body.length + '|' + items.map(i => i.uid + i.seite + i.rueck + i.platte).join(',') + S.farbe + S.stein;
+  const p = payload(reason), key = reason + '|' + JSON.stringify(p.cubes).length + '|' + items.map(i => i.uid + i.seite + i.rueck + i.platte).join(',') + S.farbe + S.stein;
   if (sentKeys.has(key) && !manual) return false; sentKeys.add(key);
+  if (reason !== 'datei') { try { p.angebot_pdf = pdfB64 || pdfToB64(await makeAngebotPdf(p)); } catch (e) { console.warn('PDF', e); } }
+  const body = JSON.stringify(p);
   try { fetch(CFG.webhookUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body, keepalive: body.length < 60000 }).catch(() => { navigator.sendBeacon && navigator.sendBeacon(CFG.webhookUrl, new Blob([body], { type: 'text/plain;charset=UTF-8' })); }); } catch (e) { console.warn(e); return false; }
   if (manual) toast('Danke! Ihre Konfiguration wurde an ' + CFG.firma + ' übermittelt.', 6000); return true;
 }
