@@ -1,6 +1,6 @@
 #wiz{position:fixed;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column;font-family:inherit;color:#333}
 #wiz[hidden]{display:none}
-#wiz.split{inset:54px auto 0 0;width:min(500px,100%);box-shadow:4px 0 18px rgba(0,0,0,.18);border-right:1px solid #ddd}
+#wiz.split{inset:72px auto 0 0;width:min(500px,100%);box-shadow:4px 0 18px rgba(0,0,0,.18);border-right:1px solid #ddd}
 body.wizsplit aside{display:none}body.wizsplit main{grid-template-columns:1fr}
 body.wizsplit #stage{margin-left:min(500px,100%)}
 .wz-top{display:flex;align-items:center;gap:12px;padding:12px 20px;background:#646363;color:#fff;flex:none}
@@ -94,3 +94,5 @@ button.info{display:inline-block;width:18px;height:18px;padding:0;margin-left:5p
  #wiz.split .wz-top{display:none}
  .wz-list .wz-li{flex-wrap:wrap}
 }
+
+@media(max-width:900px){#wiz.split{inset:60px auto 0 0}}
