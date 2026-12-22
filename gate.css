@@ -1,0 +1,17 @@
+#stageBtns{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:0 12px;pointer-events:none;z-index:5}
+#stageBtns button{pointer-events:auto;font-size:15px;font-weight:700;padding:11px 16px;border-radius:10px;border:1px solid #bbb;background:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#stageBtns .ar{background:#FECC00;border-color:#d9ae00;color:#222}
+#stageBtns .go{background:#646363;color:#fff;border-color:#4a4a4a}
+#stageBtns .mid{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+body.wizsplit #stageBtns{display:flex}
+#kcGate{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:14px}
+#kcGate[hidden]{display:none}
+#kcGate .box{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:20px;max-height:92vh;overflow:auto}
+#kcGate h2{margin:0 0 6px}#kcGate p{color:#555;margin:0 0 10px;font-size:14px}
+#kcGate label{display:block;font-size:13px;margin:8px 0 3px;color:#444}
+#kcGate input[type=text],#kcGate input[type=email],#kcGate input[type=tel]{width:100%;padding:10px;border:1px solid #bbb;border-radius:8px;font-size:16px;box-sizing:border-box}
+#kcGate .chk{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;margin-top:10px}
+#kcGate .row{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}
+#kcGate .row button{padding:10px 16px;border-radius:8px;border:1px solid #bbb;background:#fff;font-size:15px;cursor:pointer}
+#kcGate .row .ok{background:#FECC00;border-color:#d9ae00;font-weight:700}
+#kcGate .err{color:#b00020;font-size:13px;min-height:18px}

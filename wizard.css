@@ -103,3 +103,5 @@ button.info{display:inline-block;width:18px;height:18px;padding:0;margin-left:5p
 #wzLb button{position:absolute;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:26px;cursor:pointer}
 #wzLb .lx{top:14px;right:14px;font-size:20px}#wzLb .lp{left:12px;top:50%}#wzLb .ln{right:12px;top:50%}
 .fgrid figure{cursor:zoom-in}
+
+.wz-top img{background:#fff;border-radius:6px;padding:3px 8px}
