@@ -13,7 +13,7 @@ const AMP_T = { rot: 'ROT: Beschaffungsweg noch nicht durchlaufen', orange: 'ORA
 const dot = id0 => { const id = bid(id0); return INTERN && AMPEL[id] ? `<i class="amp ${AMPEL[id].status}" title="${AMP_T[AMPEL[id].status]}${AMPEL[id].gruende.length ? ' · ' + AMPEL[id].gruende.join(' · ').replace(/"/g, '') : ''}"></i>` : ''; };
 const SESSION = Math.random().toString(36).slice(2, 10);
 const MODELS = {}; const bid = m => (CAT[m] && CAT[m].base) || m;
-const S = { farbe: 'db703', custom: '#555555', stein: 'nero_assoluto', dicke: 20, ober: 'gebuerstet' };
+const S = { farbe: 'taupe', custom: '#555555', stein: 'nero_assoluto', dicke: 20, ober: 'gebuerstet' };
 const OPT_LABEL = {
   seite: { ohne: 'ohne', links: 'links', rechts: 'rechts', beidseitig: 'beidseitig' },
   rueck: { ohne: 'ohne', basic: 'Basic (ohne Logo)', logo: 'mit KC-Logo', hexagon: 'Hexagon', spritz: 'Spritzschutz' },
@@ -257,7 +257,7 @@ function drawBuf(vb, nb, ib, n, it32, off, rot) {
   gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.enableVertexAttribArray(loc.aNor); gl.vertexAttribPointer(loc.aNor, 3, gl.BYTE, true, 0, 0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.uniform3fv(loc.uOff, off); gl.drawElements(gl.TRIANGLES, n, it32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
 }
-let shadowTex = null, deckTex = null, shadowBuf = null; const SCENE = { floor: 'plain', walls: false, sky: [.9, .9, .92] }; let wallBuf = null;
+let shadowTex = null, deckTex = null, shadowBuf = null; const SCENE = { floor: 'deck', walls: false, garden: true, sky: [.9, .9, .92] }; let wallBuf = null;
 function mkTex(c, rep) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const w = rep ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); const ext = gl.getExtension('EXT_texture_filter_anisotropic'); if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8); return t; }
 function makeShadowCanvas() { const c = el('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 20, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.55, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return c; }
 function makeDeckCanvas() { const N = 512, c = el('canvas'); c.width = c.height = N; const x = c.getContext('2d'), R = rng(77); const bw = N / 4;
@@ -303,7 +303,7 @@ function render() { needs = false; if (!gl || !prog) return; resize(); drawFrame
 function drawFrame() {
   const eye = [cam.tx + cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw), cam.ty + cam.dist * Math.sin(cam.pitch), cam.tz + cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw)];
   const P = M.persp(0.62, cv.width / cv.height, 100, 60000), V = M.look(eye, [cam.tx, cam.ty, cam.tz], [0, 1, 0]);
-  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(SCENE.sky[0], SCENE.sky[1], SCENE.sky[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(SCENE.sky[0], SCENE.sky[1], SCENE.sky[2], SCENE.garden ? 0 : 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   drawScene(M.mul(P, V), eye, false);
 }
 const want = () => { if (!needs) { needs = true; requestAnimationFrame(render); } };
@@ -743,8 +743,8 @@ async function loadConfigFile(file) {
 /* Fotos der Küche (3D-Ansicht und Draufsicht) für Angebot-PDF */
 function snap(view, w, h) {
   try {
-    const keep = { ...cam }, kw = cv.width, kh = cv.height; fitCam(view, true); cam.dist *= view === 'top' ? 0.8 : 0.68; cv.width = w; cv.height = h; drawFrame();
-    const url = cv.toDataURL('image/jpeg', 0.82); Object.assign(cam, keep); cv.width = kw; cv.height = kh; want(); return url;
+    const keep = { ...cam }, kw = cv.width, kh = cv.height, kg = SCENE.garden; SCENE.garden = false; fitCam(view, true); cam.dist *= view === 'top' ? 0.8 : 0.68; cv.width = w; cv.height = h; drawFrame();
+    const url = cv.toDataURL('image/jpeg', 0.82); SCENE.garden = kg; Object.assign(cam, keep); cv.width = kw; cv.height = kh; want(); return url;
   } catch (e) { console.warn('snap', e); return null; }
 }
 /* ---------- Übermittlung an Kitchencube ---------- */

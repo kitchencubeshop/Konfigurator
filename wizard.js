@@ -265,11 +265,10 @@
           hh.querySelectorAll('[data-add]').forEach(b => b.onclick = async () => { await k.addItem(b.dataset.add); k.refresh(); k.fitCam('iso'); draw(); setTimeout(() => { const ul = h.querySelector('.wz-list'); if (ul) ul.lastElementChild.scrollIntoView({ block: 'nearest' }); }, 30); });
         };
         draw(); } },
-    { n: 'Fertig', r() {
-      return `<div class="wz-pg"><h1>Fast geschafft</h1><p class="lead">Im Konfigurator sehen Sie Ihre Küche mit Preisen. Dort ändern Sie Cubes, Farben und Optionen, erzeugen das Angebot und die AR-Datei für Ihre Terrasse.</p>
-      <div class="wz-two"><div class="wz-f"><h2>Möchten Sie persönlich beraten werden?</h2><label>Name (optional)</label><input id="wn" value="${A.name}" placeholder="Vor- und Nachname"><label>E-Mail (optional)</label><input id="wm" type="email" value="${A.mail}" placeholder="name@beispiel.de"><p style="font-size:12.5px;color:#777">Wenn Sie uns Ihre Konfiguration schicken, melden wir uns mit einem Angebot. Die Einwilligung dazu geben Sie im Konfigurator.</p></div>
-      <div><img src="img/hero_gerade_hell.jpg" alt="" style="width:100%;border-radius:12px"></div></div></div>`; },
-      b(h) { h.querySelector('#wn').oninput = e => A.name = e.target.value; h.querySelector('#wm').oninput = e => A.mail = e.target.value; }, next: 'Zum Konfigurator' }
+    { n: 'Fertig', split: true, r() {
+      return `<div class="wz-pg"><h1>Ihre Küche</h1><p class="lead">Rechts sehen Sie Ihre Auswahl genau so, wie Sie sie zusammengestellt haben. Im Konfigurator sehen Sie Ihre Küche mit Preisen. Dort ändern Sie Cubes, Farben und Optionen, erzeugen das Angebot und die AR-Datei für Ihre Terrasse.</p>
+      <p style="color:#666">Name und E-Mail brauchen wir erst, wenn Sie die AR-Datei oder ein Angebot möchten.</p></div>`; },
+      b(h) { const k = K(); try { k.fitCam('iso'); k.render(); } catch (e) { } }, next: 'Zum Konfigurator' }
   ];
 
   /* ---------- Wissens-Viewer ---------- */
