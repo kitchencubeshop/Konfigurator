@@ -293,11 +293,27 @@
     draw();
   }
 const FOTOS = ["Abends: Winkelküche mit Flammkraft-Grill, Spüle und Ecke unter dem Terrassendach, mit LED-Licht.", "Winkelküche in Anthrazit: Flammkraft-Grill mit Schubkästen, Ecke und offener Cube mit Eichen-Zwischenboden.", "Zwei Big Green Eggs: Plancha, Schubkasten-Cubes und ein Podest-Cube mit Schubkasten.", "Wok-Ecke und Big Green Egg, dazwischen ein offener Cube mit Zwischenboden.", "Insel mit Flammkraft-Grill (Lüftungsblech in der Front), Spüle und Schubkästen.", "Rostbraun: L-Küche mit Spüle, Plancha, Eck-Cube, Grill und Big Green Egg auf offenem Cube.", "Big Green Egg auf dem Podest-Cube, Flammkraft-Grill und Spüle mit Schubkästen.", "Nische mit Abzugshaube: Rückwand in Rahmenfarbe, Flammkraft-Grill und Spüle.", "Zwischen Natursteinmauern: Big Green Egg auf Podest, Flammkraft-Grill, Fronts und Schubkästen.", "Ausstellung in Rostbraun mit Cortenwand: Spüle, Grill, Schubkästen und Big Green Egg auf Podest.", "Rostbraun mit Kühlschrank-Cube, Eck-Cube, Flammkraft-Grill und Spüle.", "Die Küche als Teil Ihres Lieblingsraums: abends im Lounge-Bereich.", "Schwarz: Winkelküche mit Insel, Big Green Egg auf offenem Cube mit Granitboden.", "Anthrazit mit hellem Granit: Flammkraft-Grill, offener Cube mit Eichenböden und Wok.", "Salbeigrün: Insel mit Wok-Platte, Eichen-Regalen und Granit.", "Im Lamellen-Pavillon: Flammkraft-Grill, Kühlschrank, Fronts und Schubkästen.","Unter dem Lamellendach: Küche mit Granit, offenen Fächern mit Holzböden und Schubkästen, Blick ins Tal.","Burger vom Big Green Egg: Granitplatten pro Cube, Schubkästen, Flügeltüren und offene Ablage."];
+  /* Foto-Vollbild mit Blättern (Pfeile, Wischen, Tastatur) */
+  function lightbox(start) {
+    let i = start, lb = document.getElementById('wzLb');
+    if (lb) lb.remove();
+    lb = el('div', { id: 'wzLb' }, '<button class="lx" aria-label="Schließen">✕</button><button class="lp" aria-label="Zurück">‹</button><figure><img alt=""><figcaption></figcaption></figure><button class="ln" aria-label="Weiter">›</button>');
+    document.body.appendChild(lb);
+    const im = lb.querySelector('img'), cp = lb.querySelector('figcaption');
+    const show = n => { i = (n + FOTOS.length) % FOTOS.length; im.src = `img/foto_${String(i + 1).padStart(2, '0')}.jpg`; cp.textContent = `${i + 1} / ${FOTOS.length} · ${FOTOS[i]}`; };
+    const close = () => { lb.remove(); document.removeEventListener('keydown', key); };
+    const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(i - 1); else if (e.key === 'ArrowRight') show(i + 1); };
+    lb.querySelector('.lx').onclick = close; lb.querySelector('.lp').onclick = () => show(i - 1); lb.querySelector('.ln').onclick = () => show(i + 1);
+    lb.onclick = e => { if (e.target === lb) close(); };
+    let x0 = null; lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
+    document.addEventListener('keydown', key); show(i);
+  }
   let fmod;
   function openFotos() {
     fmod = fmod || el('div', { id: 'wzKnow', hidden: true }, '<div class="box"><button class="x">✕ Schließen</button><h1 style="margin:0 0 4px;font-size:24px">Anregungen aus echten Küchen</h1><p style="color:#666;margin:0 0 14px">Alle Küchen sind aus Kitchencubes gebaut. Tippen Sie ein Foto an, um es zu vergrößern.</p><div class="fgrid"></div></div>');
     if (!fmod.parentNode) document.body.appendChild(fmod);
-    const g = fmod.querySelector('.fgrid'); if (!g.children.length) FOTOS.forEach((t, i) => { const f = el('figure', {}, `<img loading="lazy" src="img/foto_${String(i + 1).padStart(2, '0')}.jpg" alt=""><figcaption>${t}</figcaption>`); f.onclick = () => f.classList.toggle('big'); g.appendChild(f); });
+    const g = fmod.querySelector('.fgrid'); if (!g.children.length) FOTOS.forEach((t, i) => { const f = el('figure', {}, `<img loading="lazy" src="img/foto_${String(i + 1).padStart(2, '0')}.jpg" alt=""><figcaption>${t}</figcaption>`); f.onclick = () => lightbox(i); g.appendChild(f); });
     fmod.hidden = false; fmod.querySelector('.x').onclick = () => fmod.hidden = true; fmod.onclick = e => { if (e.target === fmod) fmod.hidden = true; };
   }
   let cmod;
