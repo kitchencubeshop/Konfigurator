@@ -46,7 +46,7 @@ body.wizsplit #stage{margin-left:min(500px,100%)}
 #wzKnow[hidden]{display:none}#wzKnow .box{background:#fff;border-radius:14px;max-width:1000px;width:100%;max-height:92vh;overflow:auto;padding:20px 22px;position:relative}
 #wzKnow .x{position:absolute;right:12px;top:10px;padding:4px 10px}
 button.info{display:inline-block;width:18px;height:18px;padding:0;margin-left:5px;border-radius:9px;font-size:11px;line-height:16px;font-weight:700;border-color:#FECC00;background:#fffbea;vertical-align:middle}
-.cat img.th{width:56px;height:40px;object-fit:cover;border-radius:4px;background:#eee}
+.cat img.th{width:76px;height:54px;object-fit:contain;border-radius:4px;background:#eee}
 #wiz.split #wzSkip{display:none}
 @media(max-width:600px){#wzSkip{display:none}}
 .wz-mig{align-self:center;font-size:11.5px;color:#999;letter-spacing:.04em}#wiz.split .wz-mig{display:none}
