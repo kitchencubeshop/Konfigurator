@@ -80,7 +80,7 @@
   function devWidth() { const C = K().CAT; let t = 0; for (const k in A.dev) t += A.dev[k] * C[devId(k)].w; return t; }
   function suggest() {
     const CAT = K().CAT, w = id => CAT[id].w;
-    const store = { schub: ['c800_2sk', 'c800_3sk', 'c800_2sk'], tuer: ['c800_2ft', 'c800_1ftr', 'c800_2ft'], basic: ['basic'], mix: ['basic', 'c800_2sk', 'c800_2ft', 'c800_2sk'] }[A.stauraum];
+    const store = { schub: ['c800_2sk', 'c800_3sk', 'c800_2sk'], tuer: ['c800_1ftr', 'c800_1ftl', 'c800_1ftr'], basic: ['basic'], mix: ['c800_2sk', 'c800_1ftr', 'c800_2sk', 'c800_1ftl'] }[A.stauraum];
     let si = 0; const nextStore = () => store[si++ % store.length];
     const cnt = { ...A.dev }, eckeDev = (A.form === 'L' && A.ecke && cnt[A.ecke] > 0) ? A.ecke : null; if (eckeDev) cnt[eckeDev]--;
     const devs = []; Object.keys(DEV).sort((a, b) => DEV[a].ord - DEV[b].ord).forEach(k => { for (let i = 0; i < cnt[k]; i++) devs.push({ id: devId(k), must: 1, why: DEV[k].why, note: DEV[k].note, label: DEV[k].label }); });
