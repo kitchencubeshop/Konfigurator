@@ -174,14 +174,14 @@ function initGL() {
   const vs = `attribute vec3 aPos;attribute vec3 aNor;uniform mat4 uVP;uniform vec3 uOff;uniform vec2 uRot;varying vec3 vN;varying vec3 vW;
 void main(){vec3 p=vec3(aPos.x*uRot.x+aPos.z*uRot.y,aPos.y,-aPos.x*uRot.y+aPos.z*uRot.x);vec3 w=p+uOff;vW=w;vN=vec3(aNor.x*uRot.x+aNor.z*uRot.y,aNor.y,-aNor.x*uRot.y+aNor.z*uRot.x);gl_Position=uVP*vec4(w,1.0);}`;
   const fs = `precision highp float;varying vec3 vN;varying vec3 vW;uniform vec3 uCam,uCol;uniform float uMet,uRou,uTexOn,uFlat,uTile;uniform sampler2D uTex;uniform vec4 uSh;uniform float uExp;
-vec3 env(vec3 r){float t=clamp(r.y*0.5+0.5,0.,1.);return mix(vec3(0.16,0.16,0.17),vec3(0.95,0.97,1.0),smoothstep(0.4,0.85,t));}
+vec3 env(vec3 r){float t=clamp(r.y*0.5+0.5,0.,1.);return mix(vec3(0.30,0.31,0.33),vec3(0.95,0.97,1.0),smoothstep(0.3,0.8,t));}
 void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vW);
 if(uFlat>1.5){vec2 q=(vW.xz-uSh.xy)/uSh.zw+0.5;float al=texture2D(uTex,q).a;gl_FragColor=vec4(0.0,0.0,0.0,al*0.55);return;}
  if(uFlat>0.5){float k=0.55+0.45*max(dot(N,V),0.0);gl_FragColor=vec4(vec3(0.86*k),1.0);return;}
  vec3 base=uCol;
  if(uTexOn>0.5){vec3 an=abs(N);vec2 uv=(an.y>an.x&&an.y>an.z)?vW.xz:((an.x>an.z)?vW.zy:vW.xy);base=pow(texture2D(uTex,uv/uTile).rgb,vec3(2.2));}
  vec3 L1=normalize(vec3(-0.4,0.85,0.5)),L2=normalize(vec3(0.6,0.3,0.4));
- float d=max(dot(N,L1),0.0)*0.75+max(dot(N,L2),0.0)*0.3+0.35+0.25*N.y;
+ vec3 L3=normalize(vec3(-0.15,0.25,1.0));float d=max(dot(N,L1),0.0)*0.75+max(dot(N,L2),0.0)*0.35+max(dot(N,L3),0.0)*0.55+0.45+0.25*N.y;
  vec3 F0=mix(vec3(0.04),base,uMet);vec3 H=normalize(L1+V);
  vec3 spec=F0*pow(max(dot(N,H),0.0),mix(220.0,8.0,uRou))*(1.0-uRou)*2.0;
  vec3 refl=F0*env(reflect(-V,N))*(1.0-uRou*0.6)*0.8;
