@@ -10,7 +10,7 @@
     { id: 'konzept', t: 'Das Cube-Prinzip', sub: 'Ein Rahmen, viele Küchen', img: ['opt_vergleich'], fam: [],
       html: `<p>Alle Kitchencubes bauen auf demselben <b>Basisrahmen aus Aluminium</b> auf: 800 × 800 mm Grundfläche, Arbeitshöhe 860 mm. Aus diesem Rahmen entsteht durch Fronten, Schubkästen und Einbaugeräte eine große Vielfalt an Cubes.</p>
       <ul><li>Viele Bauteile sind in mehreren Cubes identisch. Das macht das System flexibel, und Sie können später jederzeit umbauen oder ergänzen.</li><li>Cubes werden <b>von links nach rechts</b> aneinander gereiht. Eine Ecklösung dreht die Reihe um 90°.</li><li>Alles, was Sie hier planen, lässt sich als Angebot und als AR-Datei für Ihr Zuhause ausgeben.</li></ul>` },
-    { id: 'basic', t: 'Basic Cube', sub: 'Offener Cube · Arbeitsfläche & Stauraum', img: ['cube_basic', 'pr_eiche'], fam: ['Basic Cube'],
+    { id: 'basic', t: 'Basic Cube', sub: 'Offener Cube · Arbeitsfläche & Stauraum', img: ['cube_basic'], fam: ['Basic Cube'],
       html: `<p>Der Basic Cube ist der <b>offene Grundbaustein</b>: Rahmen, Boden und Arbeitsplatte. Er schafft Arbeitsfläche zwischen Spüle und Grill oder dient als offenes Regal.</p>
       <ul><li>Optional mit Rückwand, Seitenwänden und Zwischenboden.</li><li>Maße 800 × 800 × 860 mm.</li></ul>` },
     { id: 'fronts', t: 'Fronts Cube', sub: 'Mit Flügeltür(en)', img: ['cube_c800_1ftr', 'cube_c800_2ft'], fam: ['Fronts'],
@@ -39,7 +39,7 @@
       html: `<p>Für elektrische Geräte, Licht oder Steckdosen gibt es die Ausführungen <b>V1, V1.1, V2 und V3</b>. Welche für Ihre Küche passt, klären wir gemeinsam, Preis auf Anfrage.</p>` },
     { id: 'ecke', t: 'Ecklösung 45°', sub: 'Die Küche um die Ecke', img: ['opt_ecke', 'pr_ecke'], fam: ['Ecklösung'],
       html: `<p>Die Ecke verbindet zwei Wände. Sie misst 1120 × 1120 mm und ist an Rück- und Seitenwand geschlossen. Die Küche wächst von links nach rechts an der Rückwand, dreht an der Ecke und läuft an der rechten Wand weiter.</p><ul><li>Pro Küche ist eine Ecke möglich.</li><li>Preis auf Anfrage.</li></ul>` },
-    { id: 'seite', t: 'Seitenwände', sub: 'Abschluss am Anfang und Ende', img: ['opt_seite'], fam: [],
+    { id: 'seite', t: 'Seitenwände', sub: 'Abschluss am Anfang und Ende', img: ['cube_c800_1ftr'], fam: [],
       html: `<p>Seitenwände schließen die Reihe nach außen: <b>links</b>, <b>rechts</b> oder <b>beidseitig</b>. Zwischen zwei Cubes sind sie nicht nötig. Der Knopf „Außen-Seitenwände automatisch" im Konfigurator setzt sie für die ganze Reihe.</p>` },
     { id: 'rueck', t: 'Rückwände', sub: 'Basic · Logo · Hexagon · Spritzschutz', img: ['opt_rueck_logo', 'opt_rueck_basic', 'pr_rueck'], fam: [],
       html: `<p>Die Rückwand macht aus dem Gerüst einen geschlossenen Cube, sinnvoll bei freistehender Küche.</p>
@@ -279,7 +279,7 @@
       let extra = '';
       if (k.colors) extra = '<div class="wz-sw" style="margin-top:10px">' + fabs().map(f => `<button style="width:96px;cursor:default"><i style="background:${f.hex || srgb(f.rgb)}"></i><small>${f.name}<br>Kat. ${f.kat}</small></button>`).join('') + '</div>';
       if (k.stones) extra = '<div class="wz-stones" style="margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))">' + K0.DB.optionen.granit.filter(g => g.thumb).slice(0, 18).map(g => `<button style="cursor:default"><img src="${g.thumb.startsWith('data/') ? g.thumb : 'data/' + g.thumb}" alt=""><small>${g.name}</small></button>`).join('') + '</div>';
-      const imgs = k.img.length ? `<div class="gal${k.img.length > 1 ? ' g2' : ''}">${k.img.map(m => `<img src="img/${m}.jpg" alt="">`).join('')}</div>` : '<div class="gal"><img src="img/hero_gerade_hell.jpg" alt=""></div>';
+      const imgs = k.img.length ? `<div class="gal${k.img.length > 1 ? ' g2' : ''}">${k.img.map(m => `<img src="img/${m}.jpg" alt="">`).join('')}</div>` : '';
       box.innerHTML = `<div class="wz-chips">${list.map((x, j) => `<button data-j="${j}" class="${j === i ? 'on' : ''}">${x.t}</button>`).join('')}</div>
       <div class="wz-know"><div>${imgs}</div><div><span class="sub">${k.sub}</span><h3>${k.t}</h3>${k.html}${extra}</div></div>
       <div style="display:flex;justify-content:space-between;margin-top:14px"><button class="kp">‹ Zurück</button><span style="color:#999;align-self:center">${i + 1} / ${list.length}</span><button class="kn">Weiter ▶</button></div>`;
