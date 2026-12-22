@@ -186,24 +186,23 @@
     showInfo(c.name, h);
   };
   /* ---------- Seiten ---------- */
+  /* Länge ergibt sich aus Geräten + Arbeitsflächen (kein eigener Fragenschritt mehr) */
+  function autoLen() {
+    const n = nDev(), minW = devWidth() + (n + 1) * 800 + 800;
+    const up = v => Math.ceil(v / 100) * 100;
+    A.form = A.ecke ? 'L' : 'gerade';
+    if (A.form === 'L') { A.laenge = Math.max(2400, 1120 + up(minW * 0.6)); A.laenge2 = Math.max(1920, 1120 + up(minW * 0.4)); } else { A.laenge = Math.max(2400, up(minW)); }
+  }
   const PAGES = [
     { n: 'Willkommen', r() {
       return `<div class="wz-pg"><div class="wz-hero"><img src="img/foto_01.jpg" alt=""><div><h1>Wir bringen Ihren Lieblingsraum in den Garten!</h1><p>Ihre Outdoorküche in wenigen Schritten: mit 3D-Ansicht, Angebot und AR-Datei für Ihre Terrasse.</p></div></div>
-      <p class="lead">Wir stellen Ihnen ein paar kurze Fragen und schlagen Ihnen daraus eine passende Küche vor. Sie können jede Auswahl danach frei ändern. Unterwegs erklären wir Ihnen die Cubes und Optionen.</p>
-      <div class="wz-cards" style="max-width:760px">${card('go', '🧭', '› Beratung starten', 'Fünf Fragen, dann der Vorschlag')}${card('skip', '⚙️', '› Direkt konfigurieren', 'Ich kenne die Cubes bereits')}${card('know', '📘', '› Produktschulung', 'Cubes, Geräte und Optionen erklärt')}</div></div>`; },
+      <p class="lead">Sie wählen Ihre Geräte, wir schlagen Ihnen daraus eine passende Küche vor. Sie können jede Auswahl danach frei ändern. Unterwegs erklären wir Ihnen die Cubes und Optionen.</p>
+      <div class="wz-cards" style="max-width:760px">${card('go', '🧭', '› Beratung starten', 'Geräte wählen, dann der Vorschlag')}${card('skip', '⚙️', '› Direkt konfigurieren', 'Ich kenne die Cubes bereits')}${card('know', '📘', '› Produktschulung', 'Cubes, Geräte und Optionen erklärt')}</div></div>`; },
       b(h) { h.querySelectorAll('.wz-card').forEach(b => b.onclick = () => { if (b.dataset.k === 'go') go(1); else if (b.dataset.k === 'skip') finish(true); else openKnow('konzept'); }); }, hideNext: true },
-    { n: 'Platz', r() {
-      return `<div class="wz-pg">${ban('foto_09', 'Platz für Ihre Lieblingsküche')}<h1>Wie viel Platz haben Sie?</h1><p class="lead">Die Länge bestimmt, wie viele Cubes in die Küche passen. Ein Cube ist 80 cm breit.</p>
-      <h2>Form</h2><div class="wz-cards" style="max-width:640px">${card('form:gerade', '▬', 'Gerade', 'Eine Reihe an einer Wand', A.form === 'gerade')}${card('form:L', '⌐', 'L-Form', 'Zwei Wände mit Ecke (45°)', A.form === 'L')}</div>
-      <h2>${A.form === 'L' ? 'Länge Wand 1 (hinten)' : 'Verfügbare Länge'}</h2><div class="wz-range"><input type="range" id="len1" min="1600" max="7200" step="100" value="${A.laenge}"><output id="o1">${meters(A.laenge)}</output></div>
-      ${A.form === 'L' ? `<h2>Länge Wand 2 (rechts)</h2><div class="wz-range"><input type="range" id="len2" min="1600" max="6000" step="100" value="${A.laenge2}"><output id="o2">${meters(A.laenge2)}</output></div>` : ''}
-      <h2>Wie viele Personen kochen und essen meist?</h2><div class="wz-cards" style="max-width:640px">${['2-4:2 bis 4:Paar oder kleine Familie', '4-6:4 bis 6:Familie und Freunde', '8+:8 und mehr:Große Runden'].map(s => { const [v, t, d] = s.split(':'); return card('gaeste:' + v, '👥', t, d, A.gaeste === v); }).join('')}</div></div>`; },
-      b(h, rr) { h.querySelectorAll('.wz-card').forEach(b => b.onclick = () => { const [k, v] = b.dataset.k.split(':'); A[k] = v; rr(); });
-        const l1 = h.querySelector('#len1'), l2 = h.querySelector('#len2'); l1.oninput = () => { A.laenge = +l1.value; h.querySelector('#o1').textContent = meters(A.laenge); }; if (l2) l2.oninput = () => { A.laenge2 = +l2.value; h.querySelector('#o2').textContent = meters(A.laenge2); }; } },
     { n: 'Geräte', r() {
       const grp = (title, keys) => `<h2>${title}</h2><div class="wz-cards">${keys.map(k => { const d = DEV[k], v = A.dev[k]; return `<div class="wz-card${v ? ' sel' : ''}" data-dev="${k}"><span class="ic">${d.ic}</span><b>${d.t}</b><small>${d.s}</small><div class="wz-step"><button data-d="-">−</button><output>${v}</output><button data-d="+">+</button></div></div>`; }).join('')}</div>`;
       const n = nDev(), need = n + 1, minW = devWidth() + need * 800, have = A.form === 'L' ? A.laenge + A.laenge2 - 1120 : A.laenge;
-      const hint = n ? `<div class="wz-note${minW > have ? '' : ' ok'}">${n} ${n === 1 ? 'Gerät' : 'Geräte'}: Faustformel „ein Cube mehr als Geräte“, also mindestens ${need} Cubes dazwischen und daneben für Arbeits- und Ablagefläche. Das ergibt etwa <b>${meters(minW)}</b>. ${minW > have ? 'Ihr Platz von ' + meters(have) + ' ist dafür knapp, wir kürzen dann die Arbeitsfläche.' : 'Ihr Platz von ' + meters(have) + ' reicht dafür.'}</div>` : '<div class="wz-note">Noch kein Gerät gewählt. Wir schlagen dann eine reine Arbeits- und Stauraumzeile vor.</div>';
+      const hint = n ? `<div class="wz-note ok">${n} ${n === 1 ? 'Gerät' : 'Geräte'}: Faustformel „ein Cube mehr als Geräte“, also mindestens ${need} Cubes dazwischen und daneben für Arbeits- und Ablagefläche. Das ergibt etwa <b>${meters(minW)}</b>.</div>` : '<div class="wz-note">Noch kein Gerät gewählt. Wir schlagen dann eine reine Arbeits- und Stauraumzeile vor.</div>';
       return `<div class="wz-pg"><h1>Welche Geräte möchten Sie?</h1><p class="lead">Geräte, Spüle und Kühlung sind die Cubes, die eingebaut werden. Alles dazwischen ist Arbeits-, Abstell- und Stauraum, den wir im nächsten Schritt festlegen.</p>
       ${ban('foto_03', 'Ihre Geräte, passgenau eingebaut')}${grp('Grillen und Feuer', ['gasgrill', 'elektrogrill', 'kohle', 'holz'])}${variants()}${grp('Kochen', ['wok'])}${grp('Spülen und Kühlen', ['spuele', 'kuehl', 'zapf'])}<h2>Strom</h2><div class="wz-cards">${card('strom', '⚡', 'Strom und Steckdosen', 'Ein Grundanschluss, dann Strom von Cube zu Cube. Steckdosen dort, wo Sie sie brauchen. Feinabstimmung im Konfigurator.', A.strom)}</div>${hint}${eckeSel()}
       <p style="font-size:12.5px;color:#777">Der Wok arbeitet mit Gas, wie der Gasgrill. Preise für die Geräte selbst nennen wir im Angebot.</p>
@@ -221,6 +220,7 @@
       <h2>Farbe des Korpus</h2><div class="wz-sw">${sw}</div><h2>Arbeitsplatte: Granit</h2><div class="wz-stones">${st}</div><h2>Arbeitsplatte: Keramik</h2><div class="wz-stones">${ke}</div></div>`; },
       b(h, rr) { h.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { A.farbe = b.dataset.f; rr(); }); h.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { A.stein = b.dataset.s; rr(); }); } },
     { n: 'Vorschlag', split: true, async r() {
+      autoLen();
       return `<div class="wz-pg"><h1>Ihr Vorschlag</h1><p class="lead" style="font-size:14px">Das ist unser Vorschlag für ${A.form === 'L' ? `L-Form, ${meters(A.laenge)} × ${meters(A.laenge2)}` : meters(A.laenge)}. Drehen Sie die Küche mit der Maus oder dem Finger.</p><div id="sugg"><p class="lead">Küche wird zusammengestellt …</p></div></div>`; },
       async b(h) {
         await build(); const sg = built; const k = K(), C = k.CAT;
@@ -265,8 +265,6 @@
           hh.querySelectorAll('[data-add]').forEach(b => b.onclick = async () => { await k.addItem(b.dataset.add); k.refresh(); k.fitCam('iso'); draw(); setTimeout(() => { const ul = h.querySelector('.wz-list'); if (ul) ul.lastElementChild.scrollIntoView({ block: 'nearest' }); }, 30); });
         };
         draw(); } },
-    { n: 'Wissen', r() { return `<div class="wz-pg"><h1>Das steckt in Ihrer Küche</h1><p class="lead">Kurz erklärt: die Cubes und Optionen, die für Ihre Küche wichtig sind. Mit den Pfeilen blättern Sie durch alle Themen.</p><div id="kv"></div></div>`; },
-      b(h) { const ids = new Set((built ? built.list : []).map(c => K().CAT[c.id].familie)); const rel = KNOW.filter(k => k.fam.some(f => ids.has(f))).map(k => k.id); const first = ['konzept', ...rel, 'seite', 'rueck', 'zwb', 'aufst', 'platte', 'farbe']; knowView(h.querySelector('#kv'), first); } },
     { n: 'Fertig', r() {
       return `<div class="wz-pg"><h1>Fast geschafft</h1><p class="lead">Im Konfigurator sehen Sie Ihre Küche mit Preisen. Dort ändern Sie Cubes, Farben und Optionen, erzeugen das Angebot und die AR-Datei für Ihre Terrasse.</p>
       <div class="wz-two"><div class="wz-f"><h2>Möchten Sie persönlich beraten werden?</h2><label>Name (optional)</label><input id="wn" value="${A.name}" placeholder="Vor- und Nachname"><label>E-Mail (optional)</label><input id="wm" type="email" value="${A.mail}" placeholder="name@beispiel.de"><p style="font-size:12.5px;color:#777">Wenn Sie uns Ihre Konfiguration schicken, melden wir uns mit einem Angebot. Die Einwilligung dazu geben Sie im Konfigurator.</p></div>
