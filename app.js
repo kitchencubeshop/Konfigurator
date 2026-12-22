@@ -191,7 +191,7 @@ if(uFlat>1.5){vec2 q=(vW.xz-uSh.xy)/uSh.zw+0.5;float al=texture2D(uTex,q).a;gl_F
   gl.useProgram(prog);
   for (const n of ['uVP', 'uOff', 'uCam', 'uCol', 'uMet', 'uRou', 'uTexOn', 'uFlat', 'uTex', 'uTile', 'uRot', 'uSh', 'uExp']) loc[n] = gl.getUniformLocation(prog, n);
   loc.aPos = gl.getAttribLocation(prog, 'aPos'); loc.aNor = gl.getAttribLocation(prog, 'aNor');
-  const F = 20000, fp = new Float32Array([-F, -1, -F, F, -1, -F, F, -1, F, -F, -1, F]), fn = new Int8Array([0, 127, 0, 0, 127, 0, 0, 127, 0, 0, 127, 0]);
+  const F = 6500, fp = new Float32Array([-F, -1, -F, F, -1, -F, F, -1, F, -F, -1, F]), fn = new Int8Array([0, 127, 0, 0, 127, 0, 0, 127, 0, 0, 127, 0]);
   floorBuf = { pos: mk(gl.ARRAY_BUFFER, fp), nrm: mk(gl.ARRAY_BUFFER, fn), idx: mk(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 2, 1, 0, 3, 2])), n: 6 };
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
 }
