@@ -372,7 +372,7 @@ function priceItem(it) {
     if (first) add('Elektrik: Grundanschluss (Zuleitung mit Stecker)', o.elektrik_grund); else add('Elektrik: Verbindung zum vorherigen Strom-Cube', o.elektrik_verb);
     add('Elektrik im Cube: ' + OPT_LABEL.elektrik[it.elektrik], o.elektrik[it.elektrik]);
   }
-  (c.geraete || []).forEach(g => { const s = (it.ger || {})[g.key] || 'ohne', op = g.opts.find(x => x.id === s); if (op && op.id !== 'ohne') add(g.label + ': ' + op.name, op.preis); });
+  (c.geraete || []).forEach(g => { const s = (it.ger || {})[g.key] || 'ohne', op = g.opts.find(x => x.id === s); if (op && op.id !== 'ohne') { add(g.label + ': ' + op.name, op.preis); L[L.length - 1].g = 1; } });
   if (it.text) add('Sonderwunsch / Gerät: ' + it.text, null);
   return L;
 }
@@ -685,7 +685,7 @@ async function doPrint() {
   const L = layout(), t = totals(), f = farbeObj(), st = steinObj();
   let rf, rt; if (CFG.zeichnung) { const px = Math.min(1.0, 2200 / (L.W + 240)); cv.style.visibility = 'hidden'; rf = renderView('front', L, px); rt = renderView('top', L, px); cv.style.visibility = ''; resize(); want(); }
   const date = new Date().toLocaleDateString('de-DE'), F = id => ($(id).value || '–').replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])); 
-  let rows = ''; t.per.forEach((p, i) => { const c = CAT[items[i].model]; p.L.forEach((l, j) => { rows += `<tr><td>${j ? '' : i + 1}</td><td>${l.t}</td><td class="r">${eur(l.e)}</td></tr>`; }); });
+  let rows = ''; t.per.forEach((p, i) => { const c = CAT[items[i].model]; const nd = p.L.filter(l => !l.g), dv = p.L.filter(l => l.g); [...nd, ...dv].forEach((l, j) => { rows += `<tr><td>${l.g ? (i + 1) + 'G' : (j ? '' : i + 1)}</td><td>${l.t}</td><td class="r">${eur(l.e)}</td></tr>`; }); });
   const bom = items.map((it, i) => { const c = CAT[it.model]; return `<tr><td>${i + 1}</td><td>${c.name}<br><span class="sub">${c.code || ''}</span></td><td>${c.w} × ${c.d} × ${c.h}</td><td>Seitenwand ${OPT_LABEL.seite[it.seite]}, Rückwand ${OPT_LABEL.rueck[it.rueck]}, Zwischenboden ${OPT_LABEL.zwischen[it.zwischen]}, ${OPT_LABEL.aufst[it.aufst]}, Elektrik ${it.elektrik}${it.platte ? '' : ', ohne Platte'}${it.text ? '<br>' + it.text : ''}</td></tr>`; }).join('');
   $('#print').innerHTML = `
 <div class="pg"><h1><b>KITCHEN</b>CUBE · Angebot</h1>
@@ -761,7 +761,7 @@ function payloadFull(reason) {
     kueche: { farbe_id: S.farbe, stein_id: st.id, farbe: f.name, farbe_kat: f.kat, farbe_rgb_individuell: f.id === 'individuell' ? S.custom : null, platte: st.name, platte_art: st.art, platte_dicke_mm: S.dicke, oberflaeche: S.ober, gesamtbreite_mm: Math.round(L.W) },
     beratung: window.WIZ_ANSWERS || null,
     cubes: items.map((it, i) => { const c = CAT[it.model]; return { pos: i + 1, id: bid(c.id), code: c.code, name: c.name, familie: c.familie, sonder: !!c.sonder, b: c.w, t: c.d, h: c.h, seitenwand: it.seite, rueckwand: it.rueck, zwischenboden: it.zwischen, geraete: it.ger || {}, aufstellung: it.aufst, elektrik: it.elektrik, bodenplatte: it.bodenp, deckblech: it.deckb, arbeitsplatte: it.platte, hinweis: it.text || '', positionen: t.per[i].L.map(l => ({ text: l.t, eur: l.e })), summe_eur: t.per[i].s }; }),
-    kalkulation: reason === 'datei' ? undefined : t.per.map((p, i) => ({ pos: i + 1, id: bid(items[i].model), summe_eur: p.s, zeilen: p.L.map(l => ({ text: l.t, eur: l.e })) })),
+    kalkulation: reason === 'datei' ? undefined : t.per.map((p, i) => ({ pos: i + 1, id: bid(items[i].model), summe_eur: p.s, zeilen: p.L.map(l => ({ text: l.t, eur: l.e, geraet: !!l.g })) })),
     ampel: reason === 'datei' ? undefined : items.map((it, i) => ({ pos: i + 1, id: bid(it.model), status: (AMPEL[bid(it.model)] || {}).status || 'rot', gruende: (AMPEL[bid(it.model)] || {}).gruende || [] })),
     foto_iso: reason === 'datei' || !items.length ? undefined : snap('iso', 1200, 800), foto_top: reason === 'datei' || !items.length ? undefined : snap('top', 1000, 700),
     summe_eur: t.sum, rabatt_pct: t.rab, angebotssumme_eur: t.total, positionen_auf_anfrage: t.open, enthaelt_sondercubes: items.some(i => CAT[i.model].sonder)
