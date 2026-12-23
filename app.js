@@ -481,6 +481,7 @@ async function addItem(id) {
   if (insAfter !== null) { const nw = items.pop(), j = insAfter === 'START' ? -2 : items.findIndex(x => x.uid === insAfter); if (j === -2) { items.unshift(nw); insAfter = nw.uid; } else if (j >= 0) { items.splice(j + 1, 0, nw); insAfter = nw.uid; } else { items.push(nw); insAfter = null; } }
   if (items.length === 1 || items.length === 2) fitCam('iso'); else fitCam();
   refresh();
+  if (['hot_table', 'cool_cube', 'beer_cube'].includes(id)) toast('Empfehlung: Elektrik im Cube wählen. Ohne Elektrik wäre nur eine Kabeltrommel möglich, das sieht weniger schön aus.', 7000);
 }
 
 /* ---------- ZIP / CRC ---------- */
