@@ -356,7 +356,7 @@ const ECKE_REF = { egg: 'c800_bge_l', wok: 'c800_1ftl_bfw', arm: 'c800_1ftr_sp',
 function eckePreis(it) { const g = it.ger || {}; const k = Object.keys(ECKE_REF).find(x => g[x] && g[x] !== 'ohne'); return (CAT[k ? ECKE_REF[k] : 'c800_1ftr'].preis || 0) + ECKE_AUF; }
 function priceItem(it) {
   const c = CAT[it.model], o = DB.optionen, f = farbeObj(), st = steinObj(), L = [];
-  const add = (t, e) => L.push({ t, e: (typeof e === 'number' && e > 0) ? Math.ceil(e / 10 - 1e-9) * 10 : e });
+  const add = (t, e) => L.push({ t, e: (typeof e === 'number' && e > 0 && /^Elektrik/.test(t)) ? Math.ceil(e / 10 - 1e-9) * 10 : e });
   add(c.familie + ' · ' + c.name + (c.code ? ' (' + c.code + ')' : ''), c.ecke ? eckePreis(it) : c.preis);
   add('Beschichtung Korpus ' + f.name + (f.kat ? ' (Kat. ' + f.kat + ')' : ''), f.kat ? o.beschichtung_korpus[f.kat] : null);
   const blech = f.kat ? o.beschichtung_blech[f.kat] : null;
