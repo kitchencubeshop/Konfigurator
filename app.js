@@ -671,10 +671,21 @@ function dimSvg(view, L, r) {
   const xr = sx(L.W / 2) + f * 2.2; if (view === 'front') s += line(xr, sy(0), xr, sy(H)) + txt(xr + f * .4, sy(H / 2), 'H ' + Math.round(H), 'start'); else s += line(xr, sy(-L.maxD / 2), xr, sy(L.maxD / 2)) + txt(xr + f * .4, sy(0), 'T ' + Math.round(L.maxD), 'start');
   return `<svg viewBox="0 0 ${r.w} ${r.h + f * 6}" style="width:100%;height:auto;border:1px solid #ccc;background:#fff"><image href="${r.url}" x="0" y="0" width="${r.w}" height="${r.h}"/>${s}</svg>`;
 }
+function checkComplete() { /* Luecken, die ein verbindliches Angebot verhindern */
+  const t = totals(), out = [];
+  items.forEach((it, i) => { const c = CAT[it.model];
+    if (!c.preis && !c.ecke) out.push('Pos ' + (i + 1) + ': Cube ohne Preis (' + c.name + ')');
+    if (c.sonder) out.push('Pos ' + (i + 1) + ': Sondercube, Preis und Lieferzeit werden geprüft (' + c.name + ')');
+    if (it.text) out.push('Pos ' + (i + 1) + ': Sonderwunsch "' + it.text + '"');
+  });
+  t.per.forEach((p, i) => p.L.forEach(l => { if (l.e == null) out.push('Pos ' + (i + 1) + ': ohne Preis: ' + l.t); }));
+  return out;
+}
 async function doPrint() {
   if (CFG.vorschau) { toast('Vorschau-Modus: AR-Datei und Angebots-PDF gibt es in der Version auf Ihrer Domain.', 7000); return; }
   if (!INTERN) { const m = $('#fMail').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) { toast('Bitte geben Sie unten Ihre E-Mail-Adresse an, dann erhalten Sie Ihr Angebot.', 6000); const dt = $('#fMail').closest('details'); if (dt) dt.open = true; $('#fMail').focus(); $('#fMail').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     if (CFG.webhookUrl && CFG.einwilligungPflicht && !$('#fConsent').checked) { toast('Bitte zuerst die Einwilligung ankreuzen, damit wir Ihnen das Angebot zusenden dürfen.', 6000); $('#fConsent').focus(); return; } }
+  if (!INTERN) { const ch = checkComplete(); if (ch.length) { toast('Wir müssen Ihre Konfiguration noch kurz prüfen, bevor wir Ihnen ein verbindliches Angebot machen. Wir melden uns schnellstmöglich.', 9000); try { await sendConfig('pruefung', false); } catch (e) { } return; } }
   busy(true, 'Ihr Angebot wird erstellt …', .3); await tick();
   try {
     const p0 = payload('angebot'), u8 = await makeAngebotPdf(p0), blob = new Blob([u8], { type: 'application/pdf' }), u = URL.createObjectURL(blob), a = el('a', { href: u, download: fname('.pdf') });
@@ -811,7 +822,7 @@ async function init() {
   if (CFG.webhookUrl) { $('#consentBox').hidden = false; $('#btnSend').hidden = false; $('#btnSend').onclick = () => sendConfig('anfrage', true); if (CFG.datenschutzUrl) $('#dsLink').innerHTML = '<a href="' + CFG.datenschutzUrl + '" target="_blank" rel="noopener">Datenschutz</a>'; }
   $('#btnUsdz').onclick = doUsdz; $('#btnPrint').onclick = doPrint; $('#btnSave').onclick = saveConfig; $('#btnMail').onclick = mailAnfrage; $('#btnMail').hidden = !!CFG.webhookUrl; $('#btnText').onclick = showConfigText; $('#btnLoad').onclick = () => $('#fileLoad').click(); $('#fileLoad').onchange = e => { if (e.target.files[0]) loadConfigFile(e.target.files[0]); e.target.value = ''; };
   if (/[?&]foto=1/.test(location.search)) document.body.classList.add('foto');
-  window.__kc = { refresh, SCENE, ensureStone, items, addItem, layout, buildUsdz, loadModel, MODELS, CAT, S, render, fitCam, cam, doPrint, get DB() { return DB; } };
+  window.__kc = { checkComplete, sendConfig, refresh, SCENE, ensureStone, items, addItem, layout, buildUsdz, loadModel, MODELS, CAT, S, render, fitCam, cam, doPrint, get DB() { return DB; } };
   want();
 }
 init().catch(e => { $('#loading').textContent = 'Fehler: ' + e.message; console.error(e); });

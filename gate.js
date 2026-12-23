@@ -28,7 +28,9 @@
     gate.querySelector('#gN').value = $('#fName').value; gate.querySelector('#gM').value = $('#fMail').value;
     gate.querySelector('#gT').value = ($('#fTel') || {}).value || ''; gate.querySelector('#gA').value = $('#fOrt').value;
     gate.querySelector('#gC').checked = $('#fConsent').checked; gate.querySelector('#gE').textContent = '';
-    gate.querySelector('#gOk').textContent = m === 'ar' ? 'AR-Datei erzeugen' : 'Angebot anfordern';
+    gate.querySelector('#gOk').textContent = m === 'ar' ? 'AR-Datei erzeugen' : m === 'pruefung' ? 'Prüfung anfordern' : 'Angebot anfordern';
+    gate.querySelector('h2').textContent = m === 'pruefung' ? 'Das prüfen wir kurz für Sie' : 'Fast am Ziel';
+    gate.querySelector('p').textContent = m === 'pruefung' ? 'Bei Ihrer Küche müssen wir noch etwas klären, damit unser Angebot verbindlich ist. Hinterlassen Sie bitte Ihre Kontaktdaten, wir melden uns schnellstmöglich bei Ihnen.' : 'Damit wir Ihnen einen Preisvorschlag und weitere Unterlagen zu Ihrer Küche senden können, brauchen wir ein paar persönliche Angaben.';
     gate.hidden = false;
   }
   function submit() {
@@ -38,11 +40,11 @@
     if (!gate.querySelector('#gC').checked) { e.textContent = 'Bitte stimmen Sie der Übermittlung zu, damit wir Ihnen die Unterlagen senden dürfen.'; return; }
     $('#fName').value = n; $('#fMail').value = m; if ($('#fTel')) $('#fTel').value = gate.querySelector('#gT').value.trim(); $('#fOrt').value = gate.querySelector('#gA').value.trim(); $('#fConsent').checked = true;
     gate.hidden = true;
-    if (mode === 'ar') $('#btnUsdz').click(); else { const s = $('#btnSend'); (s && !s.hidden && !s.disabled ? s : $('#btnPrint')).click(); }
+    if (mode === 'ar') $('#btnUsdz').click(); else if (mode === 'pruefung') { window.__kc.sendConfig('pruefung', true); const t = $('#toast'); if (t) { t.textContent = 'Danke, wir prüfen das und melden uns schnellstmöglich bei Ihnen.'; t.classList.add('on'); } } else { const s = $('#btnSend'); (s && !s.hidden && !s.disabled ? s : $('#btnPrint')).click(); }
   }
   const has = () => window.__kc && window.__kc.items.length;
   $('#sbAr').onclick = () => { if (!has()) return; $('#btnUsdz').click(); };
-  $('#sbGo').onclick = () => { if (!has()) return; open('angebot'); };
+  $('#sbGo').onclick = () => { if (!has()) return; const ch = window.__kc.checkComplete ? window.__kc.checkComplete() : []; open(ch.length ? 'pruefung' : 'angebot'); };
   const kw = $('#wiz'); /* Buttons nur im Konfigurator, nicht über der Wizard-Vollseite */
   const upd = () => { bar.style.display = (kw && !kw.hidden && !kw.classList.contains('split')) ? 'none' : 'flex'; };
   upd(); new MutationObserver(upd).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['hidden', 'class'] });
