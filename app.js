@@ -366,7 +366,7 @@ function priceItem(it) {
   if (it.zwischen !== 'ohne') { add('Zwischenboden ' + OPT_LABEL.zwischen[it.zwischen], o.zwischenboden[it.zwischen]); if (it.zwischen === 'alu' && f.kat) add('Beschichtung Zwischenboden', blech); }
   if (it.bodenp === 'natur') { add('Bodenplatte', o.bodenplatte.natur); if (f.kat) add('Beschichtung Bodenplatte', blech); }
   if (it.deckb === 'natur') { add('Deckblech', o.deckblech.natur); if (f.kat) add('Beschichtung Deckblech', blech); }
-  if (it.aufst !== 'fuesse') add('Aufstellung ' + OPT_LABEL.aufst[it.aufst], o.aufstellung[it.aufst]);
+  add('Aufstellung ' + OPT_LABEL.aufst[it.aufst] + (it.aufst === 'fuesse' ? ' (inklusive)' : ''), o.aufstellung[it.aufst]);
   if (it.elektrik !== 'ohne') {
     const pw = items.filter(x => x.elektrik !== 'ohne'), first = pw[0] === it;
     if (first) add('Elektrik: Grundanschluss (Zuleitung mit Stecker)', o.elektrik_grund); else add('Elektrik: Verbindung zum vorherigen Strom-Cube', o.elektrik_verb);
