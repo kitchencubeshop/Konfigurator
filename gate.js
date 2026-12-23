@@ -41,7 +41,7 @@
     if (mode === 'ar') $('#btnUsdz').click(); else { const s = $('#btnSend'); (s && !s.hidden && !s.disabled ? s : $('#btnPrint')).click(); }
   }
   const has = () => window.__kc && window.__kc.items.length;
-  $('#sbAr').onclick = () => { if (!has()) return; if (ok($('#fMail').value.trim()) && $('#fName').value.trim() && $('#fConsent').checked) $('#btnUsdz').click(); else open('ar'); };
+  $('#sbAr').onclick = () => { if (!has()) return; $('#btnUsdz').click(); };
   $('#sbGo').onclick = () => { if (!has()) return; open('angebot'); };
   const kw = $('#wiz'); /* Buttons nur im Konfigurator, nicht über der Wizard-Vollseite */
   const upd = () => { bar.style.display = (kw && !kw.hidden && !kw.classList.contains('split')) ? 'none' : 'flex'; };

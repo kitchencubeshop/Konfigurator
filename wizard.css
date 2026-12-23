@@ -105,3 +105,5 @@ button.info{display:inline-block;width:18px;height:18px;padding:0;margin-left:5p
 .fgrid figure{cursor:zoom-in}
 
 .wz-top img{background:#fff;border-radius:6px;padding:3px 8px}
+
+.wz-list li.ins button{border:2px dashed #FECC00!important;font-size:13px!important;font-weight:700;padding:6px 16px!important;background:#fffbe6!important;color:#333!important}
