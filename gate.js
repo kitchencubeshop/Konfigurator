@@ -15,7 +15,7 @@
       <label>E-Mail *</label><input type="email" id="gM" autocomplete="email" placeholder="name@beispiel.de">
       <label>Handynummer (optional)</label><input type="tel" id="gT" autocomplete="tel">
       <label>Montage *</label><select id="gMo"><option value="">bitte wählen</option><option>Montage durch Kitchencube</option><option>Selbstmontage (DIY)</option><option>Noch offen, bitte beraten</option></select>
-      <label>Anschrift (optional)</label><input type="text" id="gA" autocomplete="street-address" placeholder="Straße, PLZ Ort">
+      <label id="gAL">Anschrift (optional)</label><input type="text" id="gA" autocomplete="street-address" placeholder="Straße, PLZ Ort">
       <label class="chk"><input type="checkbox" id="gC"> <span>Ich bin einverstanden, dass meine Konfiguration und meine Angaben an Kitchencube übermittelt werden, damit man mir ein Angebot machen und mich kontaktieren kann.</span></label>
       <div class="err" id="gE"></div>
       <div class="row"><button id="gX">Abbrechen</button><button class="ok" id="gOk">Weiter</button></div></div>`);
@@ -23,11 +23,13 @@
     gate.querySelector('#gX').onclick = () => gate.hidden = true;
     gate.onclick = e => { if (e.target === gate) gate.hidden = true; };
     gate.querySelector('#gOk').onclick = submit;
+    const sync = () => { gate.querySelector('#gAL').textContent = gate.querySelector('#gMo').value === 'Montage durch Kitchencube' ? 'Anschrift der Montage * (für die Anfahrt)' : 'Anschrift (optional)'; };
+    gate.querySelector('#gMo').onchange = sync; gate._sync = sync;
   }
   function open(m) {
     mode = m; if (!gate) build();
     gate.querySelector('#gN').value = $('#fName').value; gate.querySelector('#gM').value = $('#fMail').value;
-    gate.querySelector('#gT').value = ($('#fTel') || {}).value || ''; gate.querySelector('#gA').value = $('#fOrt').value; gate.querySelector('#gMo').value = ($('#fMont') || {}).value || '';
+    gate.querySelector('#gT').value = ($('#fTel') || {}).value || ''; gate.querySelector('#gA').value = $('#fOrt').value; gate.querySelector('#gMo').value = ($('#fMont') || {}).value || ''; gate._sync();
     gate.querySelector('#gC').checked = $('#fConsent').checked; gate.querySelector('#gE').textContent = '';
     gate.querySelector('#gOk').textContent = m === 'ar' ? 'AR-Datei erzeugen' : m === 'pruefung' ? 'Prüfung anfordern' : 'Angebot anfordern';
     gate.querySelector('h2').textContent = m === 'pruefung' ? 'Das prüfen wir kurz für Sie' : 'Fast am Ziel';
@@ -39,6 +41,7 @@
     if (!n) { e.textContent = 'Bitte geben Sie Ihren Namen an.'; return; }
     if (!ok(m)) { e.textContent = 'Bitte geben Sie eine gültige E-Mail-Adresse an.'; return; }
     if (!gate.querySelector('#gMo').value) { e.textContent = 'Bitte wählen Sie, wie die Montage erfolgen soll.'; return; }
+    if (gate.querySelector('#gMo').value === 'Montage durch Kitchencube' && gate.querySelector('#gA').value.trim().length < 8) { e.textContent = 'Für die Montage vor Ort brauchen wir Ihre vollständige Anschrift (Straße, PLZ, Ort), um die Anfahrt zu planen.'; return; }
     if (!gate.querySelector('#gC').checked) { e.textContent = 'Bitte stimmen Sie der Übermittlung zu, damit wir Ihnen die Unterlagen senden dürfen.'; return; }
     $('#fName').value = n; $('#fMail').value = m; if ($('#fTel')) $('#fTel').value = gate.querySelector('#gT').value.trim(); $('#fOrt').value = gate.querySelector('#gA').value.trim(); if ($('#fMont')) $('#fMont').value = gate.querySelector('#gMo').value; $('#fConsent').checked = true;
     gate.hidden = true;
