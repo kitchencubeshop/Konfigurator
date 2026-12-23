@@ -768,7 +768,7 @@ function payloadFull(reason) {
   const t = totals(), L = layout(), f = farbeObj(), st = steinObj();
   return {
     version: 1, session: SESSION, zeit: new Date().toISOString(), anlass: reason, seite: location.href,
-    kontakt: { name: $('#fName').value.trim(), email: $('#fMail').value.trim(), ort: $('#fOrt').value.trim(), firma: $('#fHaendler').value.trim(), projekt: $('#fKunde').value.trim(), telefon: ($('#fTel') || {}).value ? $('#fTel').value.trim() : '' },
+    kontakt: { name: $('#fName').value.trim(), email: $('#fMail').value.trim(), ort: $('#fOrt').value.trim(), firma: $('#fHaendler').value.trim(), projekt: $('#fKunde').value.trim(), telefon: ($('#fTel') || {}).value ? $('#fTel').value.trim() : '', montage: ($('#fMont') || {}).value || '' },
     kueche: { farbe_id: S.farbe, stein_id: st.id, farbe: f.name, farbe_kat: f.kat, farbe_rgb_individuell: f.id === 'individuell' ? S.custom : null, platte: st.name, platte_art: st.art, platte_dicke_mm: S.dicke, oberflaeche: S.ober, gesamtbreite_mm: Math.round(L.W) },
     beratung: window.WIZ_ANSWERS || null,
     cubes: items.map((it, i) => { const c = CAT[it.model]; return { pos: i + 1, id: bid(c.id), code: c.code, name: c.name, familie: c.familie, sonder: !!c.sonder, b: c.w, t: c.d, h: c.h, seitenwand: it.seite, rueckwand: it.rueck, zwischenboden: it.zwischen, geraete: it.ger || {}, aufstellung: it.aufst, elektrik: it.elektrik, bodenplatte: it.bodenp, deckblech: it.deckb, arbeitsplatte: it.platte, hinweis: it.text || '', positionen: t.per[i].L.map(l => ({ text: l.t, eur: l.e })), summe_eur: t.per[i].s }; }),

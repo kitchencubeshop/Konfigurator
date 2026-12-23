@@ -15,3 +15,5 @@ body.wizsplit #stageBtns{display:flex}
 #kcGate .row button{padding:10px 16px;border-radius:8px;border:1px solid #bbb;background:#fff;font-size:15px;cursor:pointer}
 #kcGate .row .ok{background:#FECC00;border-color:#d9ae00;font-weight:700}
 #kcGate .err{color:#b00020;font-size:13px;min-height:18px}
+
+#kcGate select{width:100%;padding:10px;border:1px solid #bbb;border-radius:8px;font-size:16px;box-sizing:border-box}

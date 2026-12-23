@@ -14,6 +14,7 @@
       <label>Name *</label><input type="text" id="gN" autocomplete="name" placeholder="Vor- und Nachname">
       <label>E-Mail *</label><input type="email" id="gM" autocomplete="email" placeholder="name@beispiel.de">
       <label>Handynummer (optional)</label><input type="tel" id="gT" autocomplete="tel">
+      <label>Montage *</label><select id="gMo"><option value="">bitte wählen</option><option>Montage durch Kitchencube</option><option>Selbstmontage (DIY)</option><option>Noch offen, bitte beraten</option></select>
       <label>Anschrift (optional)</label><input type="text" id="gA" autocomplete="street-address" placeholder="Straße, PLZ Ort">
       <label class="chk"><input type="checkbox" id="gC"> <span>Ich bin einverstanden, dass meine Konfiguration und meine Angaben an Kitchencube übermittelt werden, damit man mir ein Angebot machen und mich kontaktieren kann.</span></label>
       <div class="err" id="gE"></div>
@@ -26,7 +27,7 @@
   function open(m) {
     mode = m; if (!gate) build();
     gate.querySelector('#gN').value = $('#fName').value; gate.querySelector('#gM').value = $('#fMail').value;
-    gate.querySelector('#gT').value = ($('#fTel') || {}).value || ''; gate.querySelector('#gA').value = $('#fOrt').value;
+    gate.querySelector('#gT').value = ($('#fTel') || {}).value || ''; gate.querySelector('#gA').value = $('#fOrt').value; gate.querySelector('#gMo').value = ($('#fMont') || {}).value || '';
     gate.querySelector('#gC').checked = $('#fConsent').checked; gate.querySelector('#gE').textContent = '';
     gate.querySelector('#gOk').textContent = m === 'ar' ? 'AR-Datei erzeugen' : m === 'pruefung' ? 'Prüfung anfordern' : 'Angebot anfordern';
     gate.querySelector('h2').textContent = m === 'pruefung' ? 'Das prüfen wir kurz für Sie' : 'Fast am Ziel';
@@ -37,8 +38,9 @@
     const n = gate.querySelector('#gN').value.trim(), m = gate.querySelector('#gM').value.trim(), e = gate.querySelector('#gE');
     if (!n) { e.textContent = 'Bitte geben Sie Ihren Namen an.'; return; }
     if (!ok(m)) { e.textContent = 'Bitte geben Sie eine gültige E-Mail-Adresse an.'; return; }
+    if (!gate.querySelector('#gMo').value) { e.textContent = 'Bitte wählen Sie, wie die Montage erfolgen soll.'; return; }
     if (!gate.querySelector('#gC').checked) { e.textContent = 'Bitte stimmen Sie der Übermittlung zu, damit wir Ihnen die Unterlagen senden dürfen.'; return; }
-    $('#fName').value = n; $('#fMail').value = m; if ($('#fTel')) $('#fTel').value = gate.querySelector('#gT').value.trim(); $('#fOrt').value = gate.querySelector('#gA').value.trim(); $('#fConsent').checked = true;
+    $('#fName').value = n; $('#fMail').value = m; if ($('#fTel')) $('#fTel').value = gate.querySelector('#gT').value.trim(); $('#fOrt').value = gate.querySelector('#gA').value.trim(); if ($('#fMont')) $('#fMont').value = gate.querySelector('#gMo').value; $('#fConsent').checked = true;
     gate.hidden = true;
     if (mode === 'ar') $('#btnUsdz').click(); else if (mode === 'pruefung') { window.__kc.sendConfig('pruefung', true); const t = $('#toast'); if (t) { t.textContent = 'Danke, wir prüfen das und melden uns schnellstmöglich bei Ihnen.'; t.classList.add('on'); } } else { const s = $('#btnSend'); (s && !s.hidden && !s.disabled ? s : $('#btnPrint')).click(); }
   }
