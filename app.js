@@ -477,7 +477,7 @@ async function addItem(id) {
   $('#loading').style.display = 'none';
   const c = CAT[id];
   items.forEach(x => x.open = false);
-  items.push({ open: true, uid: uidc++, model: id, seite: 'ohne', rueck: c.ecke ? 'basic' : c.groups.includes('rueck') ? 'logo' : 'ohne', zwischen: id === 'basic' ? 'alu' : 'ohne', aufst: 'fuesse', bodenp: 'ohne', deckb: 'ohne', elektrik: 'ohne', platte: !!c.platte, text: '', ger: devDefault(c) });
+  items.push({ open: true, uid: uidc++, model: id, seite: 'ohne', rueck: c.ecke ? 'basic' : c.groups.includes('rueck') ? 'logo' : 'ohne', zwischen: (id === 'basic' || ['Basic Cube', 'Fronts'].includes(c.familie)) ? 'alu' : 'ohne', aufst: 'fuesse', bodenp: 'ohne', deckb: 'ohne', elektrik: 'ohne', platte: !!c.platte, text: '', ger: devDefault(c) });
   if (insAfter !== null) { const nw = items.pop(), j = insAfter === 'START' ? -2 : items.findIndex(x => x.uid === insAfter); if (j === -2) { items.unshift(nw); insAfter = nw.uid; } else if (j >= 0) { items.splice(j + 1, 0, nw); insAfter = nw.uid; } else { items.push(nw); insAfter = null; } }
   if (items.length === 1 || items.length === 2) fitCam('iso'); else fitCam();
   refresh();
