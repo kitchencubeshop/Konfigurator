@@ -270,6 +270,8 @@
       b(h) { const k = K(); try { k.fitCam('iso'); k.render(); } catch (e) { } }, next: 'Zum Konfigurator' }
   ];
 
+  { const vi = PAGES.findIndex(p => p.n === 'Vorschlag'); if (vi > 0) { PAGES.splice(vi); PAGES[PAGES.length - 1].next = 'Zum Konfigurator'; } }
+
   /* ---------- Wissens-Viewer ---------- */
   function knowView(box, ids, startId) {
     const list = ids.map(i => KNOW.find(k => k.id === i)).filter(Boolean); let i = Math.max(0, list.findIndex(k => k.id === startId));
@@ -343,7 +345,7 @@ const FOTOS = ["Abends: Winkelküche mit Flammkraft-Grill, Spüle und Ecke unter
     const st0 = body.scrollTop; body.innerHTML = await P.r(); body.scrollTop = keep ? st0 : 0;
     const rr = () => render(true); await P.b && P.b(body, rr);
     foot.innerHTML = `<button id="wzBack"${step === 0 ? ' style="visibility:hidden"' : ''}>‹ Zurück</button><span class="wz-mig">ALURATOR GmbH · Sinsheim · Made in Germany</span>${P.hideNext ? '<span></span>' : `<button id="wzNext" class="primary">${P.next || 'Weiter ›'}</button>`}`;
-    $('#wzBack').onclick = () => go(step - 1); const nx = $('#wzNext'); if (nx) nx.onclick = () => step === PAGES.length - 1 ? finish() : go(step + 1);
+    $('#wzBack').onclick = () => go(step - 1); const nx = $('#wzNext'); if (nx) nx.onclick = async () => { if (step === PAGES.length - 1) { nx.disabled = true; nx.textContent = 'Einen Moment …'; try { autoLen(); await build(); const k = K(); k.refresh(); k.fitCam('iso'); } catch (e) { console.warn(e); } finish(); } else go(step + 1); };
   }
   function go(i) { step = Math.max(0, Math.min(PAGES.length - 1, i)); render(); }
   function finish(skip) {
