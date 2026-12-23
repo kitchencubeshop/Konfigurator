@@ -60,7 +60,7 @@
   ];
 
   /* ---------- Antworten ---------- */
-  const A = window.WIZ_ANSWERS = { laenge: 4000, laenge2: 2400, form: 'gerade', gaeste: '4-6', dev: { gasgrill: 0, wok: 0, elektrogrill: 0, kohle: 0, holz: 0, spuele: 1, kuehl: 0, zapf: 0 }, stauraum: 'mix', var: { gasgrill: 'c1030fk_1sk', kohle: 'c800_bge_l_1sk' }, egg: 'L', ecke: '', fly: 0, strom: 0, farbe: 'taupe', stein: 'nero_assoluto', name: '', mail: '', wunsch: '' };
+  const A = window.WIZ_ANSWERS = { laenge: 4000, laenge2: 2400, form: 'gerade', gaeste: '4-6', dev: { gasgrill: 0, wok: 0, elektrogrill: 0, kohle: 0, holz: 0, spuele: 1, kuehl: 0, zapf: 0 }, stauraum: 'mix', var: { gasgrill: 'c1030fk_1sk', kohle: 'c800_bge_l_1sk' }, egg: 'L', ecke: '', fly: 0, strom: 0, farbe: 'taupe', stein: 'steel_grey', name: '', mail: '', wunsch: '' };
   let step = 0, host, body, foot, topDots, built = null;
 
   /* ---------- Küchenvorschlag ---------- */

@@ -13,7 +13,7 @@ const AMP_T = { rot: 'ROT: Beschaffungsweg noch nicht durchlaufen', orange: 'ORA
 const dot = id0 => { const id = bid(id0); return INTERN && AMPEL[id] ? `<i class="amp ${AMPEL[id].status}" title="${AMP_T[AMPEL[id].status]}${AMPEL[id].gruende.length ? ' · ' + AMPEL[id].gruende.join(' · ').replace(/"/g, '') : ''}"></i>` : ''; };
 const SESSION = Math.random().toString(36).slice(2, 10);
 const MODELS = {}; const bid = m => (CAT[m] && CAT[m].base) || m;
-const S = { farbe: 'taupe', custom: '#555555', stein: 'nero_assoluto', dicke: 20, ober: 'gebuerstet' };
+const S = { farbe: 'taupe', custom: '#555555', stein: 'steel_grey', dicke: 20, ober: 'gebuerstet' };
 const OPT_LABEL = {
   seite: { ohne: 'ohne', links: 'links', rechts: 'rechts', beidseitig: 'beidseitig' },
   rueck: { ohne: 'ohne', basic: 'Basic (ohne Logo)', logo: 'mit KC-Logo', hexagon: 'Hexagon', spritz: 'Spritzschutz' },
