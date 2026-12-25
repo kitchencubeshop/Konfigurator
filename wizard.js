@@ -60,7 +60,7 @@
   ];
 
   /* ---------- Antworten ---------- */
-  const A = window.WIZ_ANSWERS = { laenge: 4000, laenge2: 2400, form: 'gerade', gaeste: '4-6', dev: { gasgrill: 0, wok: 0, elektrogrill: 0, kohle: 0, holz: 0, spuele: 1, kuehl: 0, zapf: 0 }, stauraum: 'mix', var: { gasgrill: 'c1030fk_1sk', kohle: 'c800_bge_l_1sk' }, egg: 'L', ecke: '', fly: 0, strom: 0, farbe: 'taupe', stein: 'steel_grey', name: '', mail: '', wunsch: '' };
+  const A = window.WIZ_ANSWERS = { laenge: 4000, laenge2: 2400, form: 'gerade', gaeste: '4-6', dev: { gasgrill: 0, wok: 0, elektrogrill: 0, kohle: 0, holz: 0, spuele: 1, kuehl: 0, zapf: 0 }, stauraum: 'mix', aufst: 'fuesse', var: { gasgrill: 'c1030fk_1sk', kohle: 'c800_bge_l_1sk' }, egg: 'L', ecke: '', fly: 0, strom: 0, farbe: 'taupe', stein: 'steel_grey', name: '', mail: '', wunsch: '' };
   let step = 0, host, body, foot, topDots, built = null;
 
   /* ---------- Küchenvorschlag ---------- */
@@ -115,10 +115,11 @@
       for (let i = idx[0]; i <= idx[idx.length - 1]; i++) k.items[i].elektrik = idx.includes(i) ? 's2' : 'strom'; }
     sf.value = A.farbe; sf.dispatchEvent(new Event('change')); ss.value = A.stein; ss.dispatchEvent(new Event('change'));
     if (A.dev.elektrogrill + A.dev.kuehl + A.dev.zapf && k.items[0]) { }
-    k.items.forEach(x => { if (K().CAT[x.model].ecke) x.rueck = 'basic'; });
+    k.items.forEach(x => { x.aufst = A.aufst || 'fuesse'; if (K().CAT[x.model].ecke) x.rueck = 'basic'; });
     k.refresh(); k.fitCam('iso');
   }
 
+  const AUFST_HTML = () => `<h2>Aufstellung</h2><p style="margin:0 0 8px;color:#666;font-size:13.5px">Meist stehen die Cubes auf Verstellfüßen. Nur wenn Sie die Küche später bewegen möchten, wählen Sie Rollen.</p><div class="wz-var">${[['fuesse', 'Verstellfüße (Standard)'], ['light', 'Rollen light'], ['heavy', 'Rollen Heavy'], ['max', 'Rollen Max']].map(([k, t]) => `<button class="${(A.aufst || 'fuesse') === k ? 'sel' : ''}" data-au="${k}">${t}</button>`).join('')}</div>`;
   /* ---------- Hilfsbausteine ---------- */
   const card = (key, ic, t, s, on) => `<button class="wz-card${on ? ' sel' : ''}" data-k="${key}"><span class="tick">✓</span><span class="ic">${ic}</span><b>${t}</b><small>${s}</small></button>`;
   const meters = v => (v / 1000).toFixed(1).replace('.', ',') + ' m';
@@ -217,8 +218,8 @@
       const st = G.filter(g => g.thumb).map(g => `<button data-s="${g.id}" class="${A.stein === g.id ? 'sel' : ''}"><img src="${g.thumb.startsWith('data/') ? g.thumb : 'data/' + g.thumb}" alt=""><small>${g.name}</small></button>`).join('');
       const ke = KE.map(g => `<button data-s="${g.id}" class="${A.stein === g.id ? 'sel' : ''}"><i style="background:${srgb(g.rgb)}"></i><small>${g.name}<br>Keramik</small></button>`).join('');
       return `<div class="wz-pg">${ban('foto_10', 'Farben und Granit nach Ihrem Geschmack')}<h1>Wie soll Ihre Küche aussehen?</h1><p class="lead">Wählen Sie Farbe und Arbeitsplatte. Beides ändern Sie später jederzeit.</p>
-      <h2>Farbe des Korpus</h2><div class="wz-sw">${sw}</div><h2>Arbeitsplatte: Granit</h2><div class="wz-stones">${st}</div><h2>Arbeitsplatte: Keramik</h2><div class="wz-stones">${ke}</div></div>`; },
-      b(h, rr) { h.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { A.farbe = b.dataset.f; rr(); }); h.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { A.stein = b.dataset.s; rr(); }); } },
+      <h2>Farbe des Korpus</h2><div class="wz-sw">${sw}</div><h2>Arbeitsplatte: Granit</h2><div class="wz-stones">${st}</div><h2>Arbeitsplatte: Keramik</h2><div class="wz-stones">${ke}</div>${AUFST_HTML()}</div>`; },
+      b(h, rr) { h.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { A.farbe = b.dataset.f; rr(); }); h.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { A.stein = b.dataset.s; rr(); }); h.querySelectorAll('[data-au]').forEach(b => b.onclick = () => { A.aufst = b.dataset.au; rr(); }); } },
     { n: 'Vorschlag', split: true, async r() {
       autoLen();
       return `<div class="wz-pg"><h1>Ihr Vorschlag</h1><p class="lead" style="font-size:14px">Das ist unser Vorschlag für ${A.form === 'L' ? `L-Form, ${meters(A.laenge)} × ${meters(A.laenge2)}` : meters(A.laenge)}. Drehen Sie die Küche mit der Maus oder dem Finger.</p><div id="sugg"><p class="lead">Küche wird zusammengestellt …</p></div></div>`; },

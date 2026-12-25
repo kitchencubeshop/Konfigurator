@@ -823,7 +823,7 @@ async function init() {
   if (CFG.webhookUrl) { $('#consentBox').hidden = false; $('#btnSend').hidden = false; $('#btnSend').onclick = () => sendConfig('anfrage', true); if (CFG.datenschutzUrl) $('#dsLink').innerHTML = '<a href="' + CFG.datenschutzUrl + '" target="_blank" rel="noopener">Datenschutz</a>'; }
   $('#btnUsdz').onclick = doUsdz; $('#btnPrint').onclick = doPrint; $('#btnSave').onclick = saveConfig; $('#btnMail').onclick = mailAnfrage; $('#btnMail').hidden = !!CFG.webhookUrl; $('#btnText').onclick = showConfigText; $('#btnLoad').onclick = () => $('#fileLoad').click(); $('#fileLoad').onchange = e => { if (e.target.files[0]) loadConfigFile(e.target.files[0]); e.target.value = ''; };
   if (/[?&]foto=1/.test(location.search)) document.body.classList.add('foto');
-  window.__kc = { checkComplete, sendConfig, refresh, SCENE, ensureStone, items, addItem, layout, buildUsdz, loadModel, MODELS, CAT, S, render, fitCam, cam, doPrint, get DB() { return DB; } };
+  window.__kc = { visible, checkComplete, sendConfig, refresh, SCENE, ensureStone, items, addItem, layout, buildUsdz, loadModel, MODELS, CAT, S, render, fitCam, cam, doPrint, get DB() { return DB; } };
   want();
 }
 init().catch(e => { $('#loading').textContent = 'Fehler: ' + e.message; console.error(e); });
